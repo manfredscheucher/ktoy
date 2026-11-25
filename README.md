@@ -110,6 +110,12 @@ also a memory dump. No I/O.
 
 The script needs `kotlinc` and compiles on every run.
 
+`scripts/minisim.py` is the same simulator in Python, with the same output:
+
+```bash
+python3 scripts/minisim.py program.txt -v
+```
+
 ## Documentation
 
 The full specification, what was built and why, is in
