@@ -16,6 +16,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.rightClick
 import androidx.compose.ui.test.runComposeUiTest
+import org.bytefred.ktoy.core.EXAMPLES
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -134,5 +135,17 @@ class MemoryGridTest {
         waitForIdle()
         onAllNodes(hasTestTag("mem-grid-row"))[8].assertIsDisplayed()
         onAllNodes(hasTestTag("mem-grid-row"))[31].assertIsNotDisplayed()
+    }
+
+    @Test
+    fun aBytecodeLoadGraysOutTheSameCellsAsItsAssembly() {
+        val byName = EXAMPLES.associateBy { it.name }
+        val asm = SimViewModel().apply { load(byName.getValue("multiply_repeated")) }
+        val bytecode = SimViewModel().apply { load(byName.getValue("multiply_repeated (bytecode)")) }
+        assertEquals((0..24).toSet(), asm.usedAddrs())
+        assertEquals(asm.usedAddrs(), bytecode.usedAddrs())
+        // a plain bytecode file: its lines, zeros included; the rest is gray
+        val plain = SimViewModel().apply { loadFromFile("p.toyo", "20\n3\n0\n42\n") }
+        assertEquals((0..3).toSet(), plain.usedAddrs())
     }
 }

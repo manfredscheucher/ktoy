@@ -525,16 +525,7 @@ private fun MemoryPanel(
     // untouched zero bytes, shown grayed out rather than hidden.
     // A plain set: we only ever test membership (the panel iterates 0..255),
     // so no ordering is needed — and sortedSetOf is JVM-only (breaks js/wasm).
-    val usedAddrs = remember(vm.tick, vm.listing) {
-        val addrs = mutableSetOf<Int>()
-        for (line in vm.listing) {
-            val a = line.addr ?: continue
-            addrs.add(a)
-            if (line.bytes.size == 2) addrs.add((a + 1) % 256)
-        }
-        addrs.addAll(m.touched)
-        addrs
-    }
+    val usedAddrs = remember(vm.tick, vm.listing) { vm.usedAddrs() }
     val visible = (0..255).toList()
     // header aligned to the same columns as the rows: 3-char lead (">> "), then
     // the two 14-char cells ("  3 (00000011)")

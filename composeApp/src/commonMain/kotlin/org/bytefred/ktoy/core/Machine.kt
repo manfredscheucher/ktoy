@@ -247,16 +247,23 @@ fun bytecodeText(mem: IntArray): String =
  * byte-strings; ignores comments and the SYMBOLS section. Text that is neither
  * throws too; an empty or comment-only file is an all-zero program.
  */
-fun parseToyo(text: String): IntArray {
+fun parseToyo(text: String): IntArray = parseToyoImage(text).first
+
+/**
+ * [parseToyo] plus the addresses the file gives a byte for: the lines of a
+ * bytecode file, the bytes of a byte listing. The memory panel grays out the rest.
+ */
+fun parseToyoImage(text: String): Pair<IntArray, Set<Int>> {
     val rows = text.split("\n").map { it.substringBefore('#').trim() }.filter { it.isNotEmpty() }
     if (rows.isNotEmpty() && rows.all { r -> r.all { it in '0'..'9' } }) {
         val values = rows.map { it.toIntOrNull() ?: Int.MAX_VALUE }
         require(values.size <= 256 && values.all { it <= 255 }) {
             "expected at most 256 integers 0..255, got ${values.size} values, largest ${values.max()}"
         }
-        return values.toIntArray() + IntArray(256 - values.size)
+        return (values.toIntArray() + IntArray(256 - values.size)) to values.indices.toSet()
     }
     val mem = IntArray(256)
+    val given = mutableSetOf<Int>()
     var found = false
     for (rawLine in text.split("\n")) {
         val s = rawLine.trim()
@@ -267,12 +274,15 @@ fun parseToyo(text: String): IntArray {
         var offset = 0
         for (t in tok.drop(1)) {
             if (t.length == 8 && t.all { it == '0' || it == '1' }) {
-                if (addr + offset in 0..255) mem[addr + offset] = t.toInt(2)
+                if (addr + offset in 0..255) {
+                    mem[addr + offset] = t.toInt(2)
+                    given.add(addr + offset)
+                }
                 offset += 1
                 found = true
             } else break   // first non-byte token starts the source text
         }
     }
     require(found || rows.isEmpty()) { "not a bytecode file (one integer 0..255 per line) or byte listing" }
-    return mem
+    return mem to given
 }

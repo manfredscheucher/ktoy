@@ -24,7 +24,7 @@ import org.bytefred.ktoy.core.decompile
 import org.bytefred.ktoy.core.detectCompilers
 import org.bytefred.ktoy.core.bytecodeText
 import org.bytefred.ktoy.core.parseBytecodeEdit
-import org.bytefred.ktoy.core.parseToyo
+import org.bytefred.ktoy.core.parseToyoImage
 import org.bytefred.ktoy.core.transitiveSelection
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -58,6 +58,26 @@ class SimViewModel : ViewModel() {
 
     var machine: Machine? = null; private set
     var listing: List<ListingLine> = emptyList(); private set
+    // a bytecode load: the addresses the file gives (its listing covers all 256); null otherwise
+    var bytecodeAddrs: Set<Int>? = null; private set
+
+    /**
+     * The cells the memory panel shows in black: the program's bytes (listing
+     * lines, or what a bytecode file gives) plus everything written at runtime.
+     * The rest are untouched and grayed out.
+     */
+    fun usedAddrs(): Set<Int> {
+        val addrs = mutableSetOf<Int>()
+        val given = bytecodeAddrs
+        if (given != null) addrs.addAll(given)
+        else for (line in listing) {
+            val a = line.addr ?: continue
+            addrs.add(a)
+            if (line.bytes.size == 2) addrs.add((a + 1) % 256)
+        }
+        machine?.let { addrs.addAll(it.touched) }
+        return addrs
+    }
     var syms: Map<String, Int> = emptyMap(); private set
     var title: String = ""; private set
 
@@ -451,17 +471,18 @@ class SimViewModel : ViewModel() {
         errorMessage = null
         when (example.kind) {
             ExampleKind.TOYO -> {
-                val mem = try {
-                    parseToyo(example.source)
+                val (mem, given) = try {
+                    parseToyoImage(example.source)
                 } catch (e: IllegalArgumentException) {
                     errorMessage = e.message
                     return false  // leave the current program untouched
                 }
                 title = example.name
                 listing = (0..255).map { ListingLine(it, listOf(mem[it]), "", true) }
+                bytecodeAddrs = given
                 syms = emptyMap()
                 asmText = null
-                machine = Machine(mem, (0..255).toSet())
+                machine = Machine(mem, given)
                 clearCSource()
                 clearSelection()
                 rebuildAddrMaps()
@@ -474,6 +495,7 @@ class SimViewModel : ViewModel() {
                 }
                 title = example.name
                 listing = res.listing
+                bytecodeAddrs = null
                 syms = res.syms
                 asmText = example.source
                 machine = Machine(res.mem, res.dataAddrs)
@@ -518,6 +540,7 @@ class SimViewModel : ViewModel() {
     /** Point the simulator at a built C program: new machine + listing + C maps. */
     private fun loadCProgram(p: CProgram) {
         listing = p.result.listing
+        bytecodeAddrs = null
         syms = p.result.syms
         asmText = p.asm
         machine = Machine(p.result.mem, p.result.dataAddrs)
