@@ -1206,3 +1206,10 @@ Manfred: "the code is open source" with the GitHub link, "Related links" (toycpu
 YouTube playlist), the feedback box at the very bottom. Confirmed order: description, "The code is
 open source (MIT): github.com/manfredscheucher/ktoy", Related links, Terms & privacy (web),
 Version information, License texts, feedback box. Same in PoCoView, ArrView, RotSysView.
+
+## 45. About: the Toy CPU's design (2026-11-30)
+
+Manfred: the description should also say how minimal the Toy CPU is (256 bytes of memory, program
+counter, accumulator, 13 instructions) and that ktoy adds an assembly layer, C compilers and
+memory-mapped I/O for printing ASCII characters, and that it is in early development. The About
+description is now three short paragraphs (ABOUT_TEXT in MenuBar.kt).

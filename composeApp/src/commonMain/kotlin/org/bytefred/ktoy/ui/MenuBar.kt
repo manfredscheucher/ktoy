@@ -385,7 +385,7 @@ private fun AboutDialog(onDismiss: () -> Unit) {
             val vScroll = rememberScrollState()
             ScrollbarBox(vScroll, Modifier.heightIn(max = 520.dp)) {
             Column(Modifier.verticalScroll(vScroll)) {
-                Text("ktoy is a Kotlin simulator for the Toy CPU, an educational computer that shows how computers work, from the instruction set to running code.")
+                for (p in ABOUT_TEXT) Text(p, Modifier.padding(bottom = 4.dp))
                 Spacer(Modifier.height(8.dp))
                 SourceCodeLine("https://github.com/manfredscheucher/ktoy")
                 Spacer(Modifier.height(8.dp))
@@ -521,6 +521,16 @@ private fun SourceCodeLine(url: String) {
 private fun openUriSafely(uri: UriHandler, url: String) {
     try { uri.openUri(url) } catch (e: Exception) { }
 }
+
+/** About description: what ktoy is, the Toy CPU's design, what ktoy adds. */
+private val ABOUT_TEXT = listOf(
+    "ktoy is a Kotlin simulator for the Toy CPU, an educational computer that shows how computers work, " +
+        "from the instruction set to running code.",
+    "The Toy CPU is kept minimal: 256 bytes of memory, a program counter, one register, the accumulator, " +
+        "and 13 instructions plus nop.",
+    "On top of that, ktoy adds an assembly layer and two C compilers, and memory-mapped I/O in the I/O panel, " +
+        "for example to print ASCII characters. ktoy is in early development.",
+)
 
 private const val WELCOME_PREF = "welcome"
 private const val EMAIL = "manfred.scheucher@proton.me"
