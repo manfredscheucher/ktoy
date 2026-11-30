@@ -38,14 +38,13 @@ import org.bytefred.ktoy.core.parseCellValue
 internal const val EDIT_VIEW_PREF = "editCellView"
 
 /**
- * Live-edit dialog for a memory cell (the address comes from the long-pressed
- * cell). Two views, the last one used is remembered: Select writes the clicked
+ * Live-edit dialog for a memory cell, ACC or PC; [title] names what is edited. Two views, the last one used is remembered: Select writes the clicked
  * operation or value at once; Type accepts the assembler's forms (decimal, 0x..,
  * 0b.., 8-bit binary), where values outside 0..255 wrap mod 256, which we point out.
  */
 @Composable
 fun EditValueDialog(
-    addr: Int,
+    title: String,
     current: Int,
     onDismiss: () -> Unit,
     onConfirm: (Int) -> Unit,
@@ -62,7 +61,7 @@ fun EditValueDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Enter new value for address $addr") },
+        title = { Text(title) },
         text = {
             val vScroll = rememberScrollState()
             ScrollbarBox(vScroll, Modifier.heightIn(max = 620.dp)) {

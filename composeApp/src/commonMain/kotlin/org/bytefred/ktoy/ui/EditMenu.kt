@@ -132,4 +132,25 @@ fun Modifier.editableRow(
         )
     }
 
+/**
+ * A right-click or long-press (as [gestures] allow) runs [onEdit] directly, no
+ * menu: the ACC and PC lines of the status block open their value editor.
+ */
+fun Modifier.editOnSecondary(gestures: EditGestures, onEdit: () -> Unit): Modifier = this
+    .pointerInput(gestures) {
+        if (!gestures.rightClick) return@pointerInput
+        awaitPointerEventScope {
+            while (true) {
+                val e = awaitPointerEvent(PointerEventPass.Initial)
+                if (e.type == PointerEventType.Press && e.buttons.isSecondaryPressed) {
+                    e.changes.forEach { it.consume() }
+                    onEdit()
+                }
+            }
+        }
+    }
+    .pointerInput(gestures) {
+        if (gestures.longPress) detectTapGestures(onLongPress = { onEdit() })
+    }
+
 private const val EDIT_LINE = "Edit line…"

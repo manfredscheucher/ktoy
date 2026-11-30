@@ -694,6 +694,18 @@ class SimViewModel : ViewModel() {
         if (autoBuild == AutoBuild.DISASSEMBLE && addr < 240) perform(BuildAction.Disassemble)
     }
 
+    /** Set ACC by hand, like editing a cell: undoable, does not stop auto-run. */
+    fun editAcc(value: Int) {
+        machine?.editAcc(value)
+        bump()
+    }
+
+    /** Set PC by hand: the PC highlight and EXPLAIN follow; undoable, does not stop auto-run. */
+    fun editPc(value: Int) {
+        machine?.editPc(value)
+        bump()
+    }
+
     // ── editing and building (C / Assembly / Bytecode menus) ─────────────────
     // Edit -> Save only stores the text as a draft; the panel shows it marked
     // "(modified)" and the machine keeps running the old build until C ->

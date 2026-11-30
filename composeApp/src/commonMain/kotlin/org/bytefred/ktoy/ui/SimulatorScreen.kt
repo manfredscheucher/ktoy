@@ -62,6 +62,7 @@ fun SimulatorScreen(vm: SimViewModel, onLoad: () -> Unit) {
     val m = vm.machine ?: return
 
     var editTarget by remember { mutableStateOf<Int?>(null) }
+    var editRegister by remember { mutableStateOf<Register?>(null) }
     // true while the C / asm edit dialog is open (the column's right-click /
     // long-press menu, or C / Assembly -> Edit…)
     var editCOpen by remember { mutableStateOf(false) }
@@ -153,7 +154,7 @@ fun SimulatorScreen(vm: SimViewModel, onLoad: () -> Unit) {
                 val mem: @Composable (Modifier) -> Unit = { mod ->
                     LabeledPanel("CPU & memory", mod) {
                         Column(Modifier.fillMaxSize()) {
-                            StatusBlock(vm, symOf)
+                            StatusBlock(vm, symOf) { editRegister = it }
                             MemoryPanel(vm, pcBytes, dec.argAddr, sel.addrs, { editBytecodeOpen = true }, { editTarget = it }, Modifier.fillMaxSize())
                         }
                     }
@@ -212,10 +213,21 @@ fun SimulatorScreen(vm: SimViewModel, onLoad: () -> Unit) {
 
     editTarget?.let { addr ->
         EditValueDialog(
-            addr = addr,
+            title = "Enter new value for address $addr",
             current = m.mem[addr],
             onDismiss = { editTarget = null },
             onConfirm = { value -> vm.editCell(addr, value); editTarget = null },
+        )
+    }
+    editRegister?.let { reg ->
+        EditValueDialog(
+            title = "Enter new value for ${reg.name}",
+            current = if (reg == Register.ACC) m.acc else m.pc,
+            onDismiss = { editRegister = null },
+            onConfirm = { value ->
+                if (reg == Register.ACC) vm.editAcc(value) else vm.editPc(value)
+                editRegister = null
+            },
         )
     }
 
@@ -341,8 +353,12 @@ private fun EditLineDialog(
     )
 }
 
+/** The registers the status block lets the user set by hand. */
+private enum class Register { ACC, PC }
+
+/** The CPU state above the memory; a right-click or long-press on ACC or PC edits it. */
 @Composable
-private fun StatusBlock(vm: SimViewModel, symOf: (Int) -> String) {
+private fun StatusBlock(vm: SimViewModel, symOf: (Int) -> String, onEditRegister: (Register) -> Unit) {
     @Suppress("UNUSED_VARIABLE") val t = vm.tick  // recompose on every machine change
     val m = vm.machine ?: return
     val dec = decode(m.mem, m.pc)
@@ -363,10 +379,19 @@ private fun StatusBlock(vm: SimViewModel, symOf: (Int) -> String) {
         m.accWritten && m.stepCount > 0 -> HL_CHANGE
         else -> null
     }
+    val gestures = LocalEditGestures.current
     Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
         Text(header, style = MonoStyle)
-        HighlightRow("  ACC=${m.acc}=b${bin8(m.acc)}", if (accColour != null) listOf(accColour) else emptyList())
-        Text("  PC=${m.pc}", style = MonoStyle)
+        HighlightRow(
+            "  ACC=${m.acc}=b${bin8(m.acc)}",
+            if (accColour != null) listOf(accColour) else emptyList(),
+            Modifier.editOnSecondary(gestures) { onEditRegister(Register.ACC) }.testTag("status-acc"),
+        )
+        Text(
+            "  PC=${m.pc}",
+            Modifier.editOnSecondary(gestures) { onEditRegister(Register.PC) }.testTag("status-pc"),
+            style = MonoStyle,
+        )
         Text("  OP=$opByte=b${bin8(opByte)}", style = MonoStyle)
         if (argByte != null) Text("  ARG=$argByte=b${bin8(argByte)}", style = MonoStyle)
         Text("  EXPLAIN: $desc", style = MonoStyle)

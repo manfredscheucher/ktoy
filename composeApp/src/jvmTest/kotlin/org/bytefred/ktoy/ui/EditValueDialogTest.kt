@@ -42,7 +42,7 @@ class EditValueDialogTest {
     private fun ComposeUiTest.dialog() {
         setContent {
             MaterialTheme {
-                EditValueDialog(3, 7, onDismiss = { dismissed = true }, onConfirm = { picked = it })
+                EditValueDialog("Enter new value for address 3", 7, onDismiss = { dismissed = true }, onConfirm = { picked = it })
             }
         }
         waitForIdle()

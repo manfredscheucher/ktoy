@@ -151,6 +151,31 @@ class Machine(
         recordHandEdit(addr)
     }
 
+    /**
+     * Live-edit the accumulator (the fault-injection demo: force ACC to 0 before
+     * an ifzero). Undoable like a step; ACC shows as just written. Not a
+     * memory edit, so Load/Reload do not warn about it.
+     */
+    fun editAcc(value: Int) {
+        history.addLast(snapshot())
+        acc = value and 0xFF
+        changedCell = null
+        changedCellPrev = null
+        accWritten = true
+    }
+
+    /**
+     * Live-edit the program counter: the next step runs the instruction at
+     * [value]. Undoable like a step.
+     */
+    fun editPc(value: Int) {
+        history.addLast(snapshot())
+        pc = value and 0xFF
+        changedCell = null
+        changedCellPrev = null
+        accWritten = false
+    }
+
     /** Live-edit the whole memory as one undoable edit. No-op if nothing changes. */
     fun editCells(values: IntArray) {
         val changed = mem.indices.filter { mem[it] != values[it] }
