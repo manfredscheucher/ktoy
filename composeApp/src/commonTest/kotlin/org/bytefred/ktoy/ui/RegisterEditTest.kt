@@ -1,6 +1,7 @@
 package org.bytefred.ktoy.ui
 
 import org.bytefred.ktoy.core.EXAMPLES
+import org.bytefred.ktoy.core.assemble
 import org.bytefred.ktoy.core.decode
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -115,6 +116,35 @@ class RegisterEditTest {
         assertEquals(4, runToStop(vm, fault = true), "one edit per wrong digit")
         assertEquals(42, vm.machine!!.acc)
     }
+
+    @Test
+    fun settingPcToOk3BypassesPinCheck() {
+        val vm = pinVm("pin_check", "0000")
+        val ok3 = assembleLabel("pin_check", "ok3")
+        vm.machine!!.step()   // load ready
+        vm.editPc(ok3)
+        runToStop(vm)
+        assertEquals(42, vm.machine!!.acc)
+    }
+
+    @Test
+    fun pinIsInMemoryAsAscii() {
+        val m = pinVm("pin_check", "0000").machine!!
+        val pin0 = assembleLabel("pin_check", "pin0")
+        assertEquals(listOf(49, 51, 51, 55), (pin0 until pin0 + 4).map { m.mem[it] })
+    }
+
+    @Test
+    fun editingPcOfAStoppedProgramLeavesItStopped() {
+        val vm = vm()
+        runToStop(vm)
+        vm.editPc(0)
+        assertTrue(vm.machine!!.stopped)
+        assertFalse(vm.machine!!.step())
+    }
+
+    private fun assembleLabel(example: String, label: String) =
+        assemble(EXAMPLES.first { it.name == example }.source).syms.getValue(label)
 
     @Test
     fun pinCheckHardenedTakesTheSameStepsForEveryWrongPinAndOneEditBypassesIt() {

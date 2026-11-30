@@ -111,7 +111,7 @@ class MenuAndDialogsTest {
         onNodeWithText("shortcuts", substring = true).assertDoesNotExist()
         for ((page, inside) in listOf(
             "General" to "I/O panel", "How the CPU works" to "fetch and execute", "Assembly" to "with only a value",
-            "Instruction set" to "the only conditional", "C compilers" to "Mini C, minicc",
+            "Instruction set" to "the only conditional", "C compilers" to "Mini C (minicc)",
         )) {
             openMenu("Help")
             helpItem(page).performClick()
@@ -128,8 +128,8 @@ class MenuAndDialogsTest {
         onNodeWithTag("menu-Help").performClick()
         onNodeWithText("C compilers").performClick()
         waitForIdle()
-        val mini = onNodeWithText("Mini C, minicc", substring = true).fetchSemanticsNode().boundsInRoot.top
-        val full = onNodeWithText("Full C, toycc, adds", substring = true).fetchSemanticsNode().boundsInRoot.top
+        val mini = onNodeWithText("Mini C (minicc)", substring = true).fetchSemanticsNode().boundsInRoot.top
+        val full = onNodeWithText("Full C (toycc) adds", substring = true).fetchSemanticsNode().boundsInRoot.top
         assertTrue(mini < full)
     }
 

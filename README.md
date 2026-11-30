@@ -55,7 +55,7 @@ it's narrow (View → Layout to force portrait/landscape).
 
 A click in any column highlights the same statement across the others. Controls:
 Reset, Undo, Step, and Run at an adjustable speed (steps/sec). Right-click a cell or
-line (long-press on touch) and choose Edit… or Edit line… to change it; a right-click on ACC or PC
+line (long-press on touch) and choose Edit… or Edit line… to change it; a right-click or long-press on ACC or PC
 sets the register. Program → Load/Save a program, Examples browses the built-ins by folder. Help
 explains the app, the CPU, assembly, the instruction set and the C compilers.
 

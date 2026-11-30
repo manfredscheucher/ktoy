@@ -1222,7 +1222,7 @@ reviewer; fix the errors a review found; and "ACC/PC editierbar machen" for the 
 
 - Help has five pages: General, How the CPU works (new), Assembly (new), Instruction set, C compilers.
   The texts are `HELP_*` lists of paragraphs and code blocks in Help.kt; menu paths are written
-  "View > I/O panel", no parentheses.
+  "View > I/O panel". Parentheses are fine where they help (Manfred); American spelling.
 - From the slides: 256 bytes, PC and ACC of one byte, values 0..255; fetch and execute until stop;
   all work in ACC (load/add/store example); no compare instruction, x == y by load, sub, ifzero or by
   xor; the four groups basics/logic/arithmetic/jumps; assembly syntax (one instruction per line,
@@ -1240,7 +1240,8 @@ reviewer; fix the errors a review found; and "ACC/PC editierbar machen" for the 
 - ACC/PC editing: a right-click on the ACC or PC line of the status block (long-press on touch)
   opens the cell editor (EditValueDialog, now with a title: "Enter new value for ACC" / "for PC"),
   same Select/Type views; values wrap mod 256. Machine.editAcc / editPc push an undo snapshot like
-  editCell, so Undo takes the edit back. Editing ACC marks it as just written (blue); editing PC
+  editCell, so Undo takes the edit back. Editing ACC marks it as just written (blue once a step has run, as for a
+  step); editing PC
   moves the PC highlight and EXPLAIN. As in pytoy's TODO-security-extras.md design. Decisions:
   the edit opens the dialog directly, no context menu (there is only one action); a register edit is
   not a memory edit, so Load/Reload do not warn about it; it does not stop a running Run, like a
@@ -1249,3 +1250,8 @@ reviewer; fix the errors a review found; and "ACC/PC editierbar machen" for the 
   bytes, wrapping, compare snippets, number formats, the assembly example, compiler features),
   RegisterEditTest the ACC/PC edits with undo and the pin_check demo, SimulatorScreenUiTest the
   right-click and long-press.
+- Reviewer round: added the PIN visible in memory (49 51 51 55), about 40 tries instead of 10000,
+  PC to ok3 as a bypass, one ACC edit for the hardened check against one per wrong digit; C read
+  takes as many characters as ready says; in the C intro == and != are exact, comparisons bind
+  weaker than & ^ |, no / or %, no globals; unknown opcodes with the bit for 16 set are two bytes
+  long; Help says PC edits only matter before stop.

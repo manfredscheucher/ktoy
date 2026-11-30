@@ -174,7 +174,8 @@ fun referenceRows(): List<ReferenceRow> = INSTR.keys.sorted().map { op ->
 /** The notes under the table. */
 val REFERENCE_NOTES = "addr is the second byte of the instruction. left and right shift ACC by one bit: " +
     "left doubles it, right halves it and rounds down. Arithmetic wraps modulo 256. " +
-    "Any opcode not listed behaves like nop. ifzero is the only conditional."
+    "Any opcode not listed does nothing, like nop, but with the bit for 16 set it is two bytes long. " +
+    "ifzero is the only conditional."
 
 /** The table and the notes as plain text. */
 fun referenceText(): String = referenceTable() + "\n\n" + REFERENCE_NOTES

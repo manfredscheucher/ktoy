@@ -54,7 +54,19 @@ class HelpClaimsTest {
     fun fullCAddsCharLiterals() = assertEquals(fullOnly, accepted("int c = 'a'; return c;"))
 
     @Test
-    fun bothRejectDivision() = assertEquals(emptySet(), accepted("int x = 6; return x / 2;"))
+    fun bothRejectDivisionModuloAndGlobals() {
+        assertEquals(emptySet(), accepted("int x = 6; return x / 2;"))
+        assertEquals(emptySet(), accepted("int x = 6; return x % 2;"))
+        assertEquals(emptySet(), accepted("return g;", "int g = 1;"))
+    }
+
+    @Test
+    fun comparisonsBindWeakerThanBitOperatorsAndEqualityIsExactInBoth() {
+        for (compiler in listOf("toycc", "minicc")) {
+            assertEquals(1, run(compiler, "int x = 4;\n    return x & 1 == 0;"), compiler)
+            assertEquals(0, run(compiler, "int x = 200;\n    int y = 10;\n    return x == y;"), compiler)
+        }
+    }
 
     @Test
     fun intsAreBytesThatWrapInBoth() {
@@ -177,5 +189,13 @@ class HelpClaimsTest {
         m.step()
         m.reset()
         assertEquals(0 to 0, m.pc to m.acc)
+    }
+
+    @Test
+    fun unknownOpcodesDoNothingAndTakeTwoBytesWithBit16() {
+        // 16 has bit 16 set: it skips the next byte, so ACC stays 0; 3 does not
+        assertEquals(0, Machine(intArrayOf(16, 20, 0) + IntArray(253), emptySet()).apply { step(); step() }.acc)
+        val m = Machine(intArrayOf(3, 20, 4, 0, 9) + IntArray(251), emptySet()).apply { step(); step() }
+        assertEquals(9, m.acc)
     }
 }

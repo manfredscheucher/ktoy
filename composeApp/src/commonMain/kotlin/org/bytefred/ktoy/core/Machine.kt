@@ -153,7 +153,8 @@ class Machine(
 
     /**
      * Live-edit the accumulator (the fault-injection demo: force ACC to 0 before
-     * an ifzero). Undoable like a step; ACC shows as just written. Not a
+     * an ifzero). Undoable like a step; ACC counts as just written, blue once a
+     * step has run. Not a
      * memory edit, so Load/Reload do not warn about it.
      */
     fun editAcc(value: Int) {
@@ -166,7 +167,7 @@ class Machine(
 
     /**
      * Live-edit the program counter: the next step runs the instruction at
-     * [value]. Undoable like a step.
+     * [value]. Undoable like a step. A stopped program stays stopped.
      */
     fun editPc(value: Int) {
         history.addLast(snapshot())
