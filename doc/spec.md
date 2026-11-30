@@ -764,9 +764,9 @@ fresh-reviewer passes):
    is stopped when the dialog opens.
 5. **Disassembler** (`core/Decompiler.kt`, tested on every example): code vs
    data by following the control flow from address 0 (goto, both ifzero
-   branches, stop ends a path). Unreachable bytes come out as data. Labels `L12`
-   (code) / `x1`, `x2`, ... (data, in address order); an operand pointing into a 2-byte instruction becomes
-   `L12+1`; I/O cells keep io0..ready. Re-assembling gives the same bytes in
+   branches, stop ends a path). Unreachable bytes come out as data. Labels `l1`, `l2`, ...
+   (code) / `x1`, `x2`, ... (data), each in address order; an operand pointing into a 2-byte instruction becomes
+   `l1+1`; I/O cells keep io0..ready. Re-assembling gives the same bytes in
    0..239.
    After Assemble / Disassemble the program no longer matches the loaded file,
    so Reload is disabled (it would silently bring the old file back). File ->
@@ -1108,7 +1108,7 @@ Manfred: keep the code simple.
   example: same structure, only labels differ. Changes: the columns as in the examples
   (`load  x`), a blank line after goto and stop, `# data` before the data at the end, an operand
   the program patches stays a number with "# patched by the program", and a data cell that a
-  load carries into such a patch (`load ptr; add i; store L5+1`) is written as the address it
+  load carries into such a patch (`load ptr; add i; store l1+1`) is written as the address it
   holds (`x3`, `io0`). A pointer that is 0 or points past the last value stays a number.
 
 ## 32. Look like sat-chess-kotlin

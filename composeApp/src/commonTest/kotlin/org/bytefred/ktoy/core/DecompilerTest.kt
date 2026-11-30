@@ -55,10 +55,10 @@ class DecompilerTest {
     fun jumpTargetsGetLabelsAndBothIfzeroBranchesAreCode() {
         val src = "loop: load n\n ifzero done\n sub one\n store n\n goto loop\ndone: stop\nn: 3\none: 1\n"
         val asm = decompile(assemble(src).mem)
-        assertTrue("L0:     load  x1" in asm, asm)
-        assertTrue("ifzero L10" in asm, asm)
-        assertTrue("goto  L0\n\nL10:    stop" in asm, "a blank line after goto:\n$asm")
-        assertTrue("L10:    stop" in asm, asm)
+        assertTrue("l1:     load  x1" in asm, asm)
+        assertTrue("ifzero l2" in asm, asm)
+        assertTrue("goto  l1\n\nl2:     stop" in asm, "a blank line after goto:\n$asm")
+        assertTrue("l2:     stop" in asm, asm)
     }
 
     @Test
@@ -68,9 +68,9 @@ class DecompilerTest {
         val asm = decompile(assemble(src).mem)
         assertTrue("load  ready" in asm, asm)
         assertTrue("store io0" in asm, asm)
-        assertTrue("store L8+1" in asm, asm)
+        assertTrue("store l1+1" in asm, asm)
         // the patched operand stays a number, the pointer cell is an address
-        assertTrue("L8:     load  11     # patched by the program" in asm, asm)
+        assertTrue("l1:     load  11     # patched by the program" in asm, asm)
         assertTrue("x2:     0" in asm, "a 0 pointer is a placeholder, no label:\n$asm")
         assertRoundTrip(assemble(src).mem, "self-modifying")
     }
