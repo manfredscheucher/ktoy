@@ -3,8 +3,8 @@ package org.bytefred.ktoy.ui
 import androidx.compose.ui.graphics.Color
 
 /**
- * The highlight colours, ported from pytoy. A cell/line can carry several roles
- * at once; [HighlightRow] draws all the active colours as segments of the row
+ * The highlight colors, ported from pytoy. A cell/line can carry several roles
+ * at once; [HighlightRow] draws all the active colors as segments of the row
  * background.
  */
 val HL_SELECTED = Color(0xFFFFCC66)   // orange: the address the user tapped

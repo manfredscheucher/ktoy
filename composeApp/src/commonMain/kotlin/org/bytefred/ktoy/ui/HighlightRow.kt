@@ -47,44 +47,44 @@ fun ProvideMonoStyle(content: @Composable () -> Unit) {
 }
 
 /**
- * Pad every rendered row to this width so a background colour fills the whole
- * line, and so a multi-colour row alternates across the full width — like
+ * Pad every rendered row to this width so a background color fills the whole
+ * line, and so a multi-color row alternates across the full width — like
  * pytoy's ROW_WIDTH.
  */
 const val ROW_WIDTH = 80
 
 /**
- * One panel row, coloured like pytoy's highlight_row: padded to a fixed width so
- * the colour reaches the edge, and — when several colours apply — its characters
- * alternate through them (character j gets colours[j % n]), the same fine
- * per-character stripe. One colour tints the whole row; none leaves it plain.
+ * One panel row, colored like pytoy's highlight_row: padded to a fixed width so
+ * the color reaches the edge, and — when several colors apply — its characters
+ * alternate through them (character j gets colors[j % n]), the same fine
+ * per-character stripe. One color tints the whole row; none leaves it plain.
  *
  * The whole row is ONE Text over an AnnotatedString (per-character background
  * SpanStyles), not N per-character Text composables. A single text-layout pass
- * means every row — plain, one-colour, or striped — has identical monospace
+ * means every row — plain, one-color, or striped — has identical monospace
  * advance widths, so columns stay aligned (N separate Texts drifted sub-pixel
  * and misaligned the striped rows against the plain ones).
  */
 @Composable
 fun HighlightRow(
     text: String,
-    colours: List<Color>,
+    colors: List<Color>,
     modifier: Modifier = Modifier,
     textColor: Color = Color.Black,
 ) {
     val style = MonoStyle.copy(color = textColor)
     val padded = if (text.length < ROW_WIDTH) text.padEnd(ROW_WIDTH) else text
     when {
-        colours.isEmpty() ->
+        colors.isEmpty() ->
             Text(padded, style = style, softWrap = false, maxLines = 1, modifier = modifier)
-        colours.size == 1 ->
+        colors.size == 1 ->
             Text(padded, style = style, softWrap = false, maxLines = 1,
-                modifier = modifier.background(colours[0]))
+                modifier = modifier.background(colors[0]))
         else -> {
-            val n = colours.size
+            val n = colors.size
             val annotated: AnnotatedString = buildAnnotatedString {
                 for (j in padded.indices) {
-                    withStyle(SpanStyle(background = colours[j % n])) {
+                    withStyle(SpanStyle(background = colors[j % n])) {
                         append(padded[j])
                     }
                 }

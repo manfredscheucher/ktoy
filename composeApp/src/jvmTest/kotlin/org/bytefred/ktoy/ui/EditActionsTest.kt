@@ -93,11 +93,11 @@ class EditActionsTest {
         waitForIdle()
     }
 
-    /** The row shows the given highlight colour. */
-    private fun ComposeUiTest.assertColour(row: String, colour: Color, expected: Boolean = true) {
+    /** The row shows the given highlight color. */
+    private fun ComposeUiTest.assertColor(row: String, color: Color, expected: Boolean = true) {
         val px = onNodeWithText(row, substring = true).captureToImage().toPixelMap()
-        val found = (0 until px.width).any { x -> (0 until px.height).any { y -> px[x, y] == colour } }
-        assertEquals(expected, found, "'$row' has colour $colour")
+        val found = (0 until px.width).any { x -> (0 until px.height).any { y -> px[x, y] == color } }
+        assertEquals(expected, found, "'$row' has color $color")
     }
 
     // ── Assembly: Edit… ───────────────────────────────────────────────────
@@ -443,30 +443,30 @@ class EditActionsTest {
     fun aRightClickPaintsTheAsmRowOrange() = runComposeUiTest {
         val vm = asm()
         show(vm)
-        assertColour("x:", HL_SELECTED, expected = false)
+        assertColor("x:", HL_SELECTED, expected = false)
         onNodeWithText("x:", substring = true).performMouseInput { rightClick() }
         waitForIdle()
-        assertColour("x:", HL_SELECTED)
+        assertColor("x:", HL_SELECTED)
     }
 
     @Test
     fun aRightClickPaintsTheMemoryRowOrange() = runComposeUiTest {
         val vm = bytecode()
         show(vm)
-        assertColour("3 (00000011) ->", HL_SELECTED, expected = false)
+        assertColor("3 (00000011) ->", HL_SELECTED, expected = false)
         onNodeWithText("3 (00000011) ->", substring = true).performMouseInput { rightClick() }
         waitForIdle()
-        assertColour("3 (00000011) ->", HL_SELECTED)
+        assertColor("3 (00000011) ->", HL_SELECTED)
     }
 
     @Test
     fun aRightClickPaintsTheCRowOrange() = runComposeUiTest {
         val vm = c()
         show(vm)
-        assertColour("return 42", HL_SELECTED, expected = false)
+        assertColor("return 42", HL_SELECTED, expected = false)
         onNodeWithText("return 42", substring = true).performMouseInput { rightClick() }
         waitForIdle()
-        assertColour("return 42", HL_SELECTED)
+        assertColor("return 42", HL_SELECTED)
     }
 
     @Test
@@ -475,7 +475,7 @@ class EditActionsTest {
         show(vm, EditGestures(rightClick = false, longPress = true))
         onNodeWithText("x:", substring = true).performTouchInput { longClick() }
         waitForIdle()
-        assertColour("x:", HL_SELECTED)
+        assertColor("x:", HL_SELECTED)
         onNodeWithTag("context-edit").assertExists()
     }
 
@@ -496,7 +496,7 @@ class EditActionsTest {
         onNodeWithText("# a comment", substring = true).performMouseInput { rightClick() }
         waitForIdle()
         onNodeWithTag("context-edit-line").assertExists()
-        assertColour("# a comment", HL_SELECTED)
+        assertColor("# a comment", HL_SELECTED)
     }
 
     @Test
@@ -505,14 +505,14 @@ class EditActionsTest {
         show(vm)
         onNodeWithText("| }", substring = true).performMouseInput { rightClick() }
         waitForIdle()
-        assertColour("| }", HL_SELECTED)
+        assertColor("| }", HL_SELECTED)
         onNodeWithTag("context-edit-line").performClick()
         waitForIdle()
         press("Cancel")
-        assertColour("| }", HL_SELECTED)
+        assertColor("| }", HL_SELECTED)
         onNodeWithText("return 42", substring = true).performClick()
         waitForIdle()
-        assertColour("| }", HL_SELECTED, expected = false)
+        assertColor("| }", HL_SELECTED, expected = false)
     }
 
     @Test
@@ -521,14 +521,14 @@ class EditActionsTest {
         show(vm)
         onNodeWithText("# a comment", substring = true).performMouseInput { rightClick() }
         waitForIdle()
-        assertColour("# a comment", HL_SELECTED)
+        assertColor("# a comment", HL_SELECTED)
         onNodeWithTag("context-edit-line").performClick()
         waitForIdle()
         press("Cancel")
         onNodeWithText("x:", substring = true).performClick()
         waitForIdle()
-        assertColour("# a comment", HL_SELECTED, expected = false)
-        assertColour("x:", HL_SELECTED)
+        assertColor("# a comment", HL_SELECTED, expected = false)
+        assertColor("x:", HL_SELECTED)
     }
 
     @Test
@@ -539,7 +539,7 @@ class EditActionsTest {
         onNodeWithText("second", substring = true).performMouseInput { rightClick() }
         waitForIdle()
         onNodeWithTag("context-edit-line").assertExists()
-        assertColour("second", HL_SELECTED)
+        assertColor("second", HL_SELECTED)
     }
 
     private fun longAsm() = (0 until 60).joinToString("") { "        load  x$it\n" } + "        stop\n" +
@@ -558,7 +558,7 @@ class EditActionsTest {
         waitForIdle()
         onNodeWithTag("context-edit-line").assertExists()
         assertEquals(before, top(row))
-        assertColour(row, HL_SELECTED)
+        assertColor(row, HL_SELECTED)
     }
 
     @Test
@@ -582,7 +582,7 @@ class EditActionsTest {
         waitForIdle()
         onNodeWithTag("context-edit-line").assertExists()
         assertEquals(before, top(row))
-        assertColour(row, HL_SELECTED)
+        assertColor(row, HL_SELECTED)
     }
 
     @Test

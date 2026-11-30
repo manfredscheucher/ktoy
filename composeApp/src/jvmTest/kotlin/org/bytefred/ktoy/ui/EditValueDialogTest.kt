@@ -59,7 +59,7 @@ class EditValueDialogTest {
     }
 
     @Test
-    fun allOperationsAreLabelledWithTheirCodeInOpcodeOrder() = runComposeUiTest {
+    fun allOperationsAreLabeledWithTheirCodeInOpcodeOrder() = runComposeUiTest {
         dialog()
         val ops = listOf(
             "STOP(0)" to 0, "RIGHT(1)" to 1, "LEFT(2)" to 2, "NOT(15)" to 15, "AND(17)" to 17,

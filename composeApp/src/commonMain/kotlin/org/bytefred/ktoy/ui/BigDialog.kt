@@ -37,7 +37,7 @@ fun BigDialog(
         Surface(
             Modifier.fillMaxSize().padding(16.dp).testTag("big-dialog"),
             shape = RoundedCornerShape(16.dp),
-            // the colour of an AlertDialog
+            // the color of an AlertDialog
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
         ) {
             Column(Modifier.padding(start = 24.dp, end = 24.dp, top = 20.dp, bottom = 12.dp)) {

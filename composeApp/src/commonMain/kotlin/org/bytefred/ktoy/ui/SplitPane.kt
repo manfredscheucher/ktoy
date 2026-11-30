@@ -50,7 +50,7 @@ fun dragSplit(weights: List<Float>, index: Int, deltaPx: Float, totalPx: Float, 
 
 /**
  * Panels side by side ([horizontal]) or stacked, with a draggable divider
- * between neighbours. The shares live in [weights] (per panel key, so the VM
+ * between neighbors. The shares live in [weights] (per panel key, so the VM
  * keeps them across recompositions and rotation); a key missing there gets
  * weight 1.
  */

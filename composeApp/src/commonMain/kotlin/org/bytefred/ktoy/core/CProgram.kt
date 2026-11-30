@@ -3,7 +3,7 @@ package org.bytefred.ktoy.core
 /**
  * A loaded C program and its compiled result: the C source, the compiler it was
  * built with, the assembled image + listing, and the C↔asm line maps. This is
- * the pure, UI-free heart of the three-column view's Part-3 behaviour (compiler
+ * the pure, UI-free heart of the three-column view's Part-3 behavior (compiler
  * switch + C edit), so the recompile-with-rollback semantics are unit-tested
  * without a ViewModel. Ported from pytoy's _switch_compiler / EditCDialog save.
  *

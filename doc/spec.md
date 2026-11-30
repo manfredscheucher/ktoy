@@ -32,7 +32,7 @@ python3 run.py sim examples/asm/sum3.toys
 i.e. take a `.toys` assembly file (or a compiled `.toyo` byte listing),
 assemble it into a 256-byte memory image, and let the user **step through** and
 **run** the program in a GUI that highlights the current program counter and the
-memory address being read/written — exactly the behaviour pytoy's GUI has today.
+memory address being read/written — exactly the behavior pytoy's GUI has today.
 
 The examples that live in `examples/` are **bundled into the app** as ready-made
 programs the user can pick from a list (like the Python GUI's Load button, but
@@ -55,7 +55,7 @@ pre-populated), because on mobile there is no obvious filesystem to browse.
 
 ktoy, like pytoy, is a **teaching tool** — nobody runs it in production. The
 overriding priority is that what happens inside the CPU is **clear, visible and
-easy to operate**. When a UI/behaviour choice trades polish for clarity, choose
+easy to operate**. When a UI/behavior choice trades polish for clarity, choose
 clarity. This drives the GUI proposals in §5.
 
 ---
@@ -139,7 +139,7 @@ Semantics rules to preserve exactly:
 - **`store a` writes unconditionally** in the core; the code-overwrite guard
   (§4.3) is checked by the *caller* before executing, not inside execute.
 - **Unknown opcodes** (anything not listed, including 128) behave like `nop`:
-  just advance the PC. They are *shown* as unknown, not relabelled "NOP".
+  just advance the PC. They are *shown* as unknown, not relabeled "NOP".
 - `decode(mem, pc)` returns `(instr, argAddr, nextPc)`; `argAddr` is null for
   one-byte instructions.
 
@@ -233,7 +233,7 @@ reproduce that. Instead:
 An **explicit mode switch** with two modes:
 
 - **Mode A — "ASM view" (default, read-only):** source panel + memory panel
-  side by side, exactly the pytoy behaviour in §5. Highlighting as specified.
+  side by side, exactly the pytoy behavior in §5. Highlighting as specified.
 - **Mode B — "Byte edit":** the source/ASM panel is **hidden**; only the memory
   panel is shown, and it is **editable** — tap/click a memory address and change
   its value directly (this is pytoy's right-click-a-cell idea).
@@ -242,7 +242,7 @@ Why the ASM panel disappears in Mode B: once the user hand-edits a byte, the
 assembly text on the left no longer corresponds to the bytes in memory, so
 showing it would be misleading. Hiding it keeps the picture honest.
 
-**A↔B round-trip semantics (decided, so the behaviour is unambiguous):**
+**A↔B round-trip semantics (decided, so the behavior is unambiguous):**
 
 - The **byte memory image is the single source of truth** for the running
   machine at all times. There is no disassembler: hand-edited bytes are never
@@ -269,7 +269,7 @@ highlight (§6 item 4) is a definite pytoy patch.
 
 pytoy's GUI is two panels — **source** (left) and **memory** (right) — plus a
 bottom bar with **Load / Step / Run / steps-per-second / Reset**. The engine is
-`decode`/`execute_one` from the core; the GUI just visualises state and drives
+`decode`/`execute_one` from the core; the GUI just visualizes state and drives
 stepping. ktoy reproduces this in Compose Multiplatform.
 
 ### 5.1 State shown
@@ -285,7 +285,7 @@ stepping. ktoy reproduces this in Compose Multiplatform.
 ### 5.2 Highlighting rules (must match pytoy — the key requirement Manfred named)
 
 The whole point Manfred called out: **highlight the current PC and the memory
-address being read/written**. Three of the four colours below (yellow/green/
+address being read/written**. Three of the four colors below (yellow/green/
 orange) are pytoy's existing scheme, to reproduce exactly. The fourth (blue,
 "change") is **new** — added to ktoy and back-ported to pytoy (see §6 item 4);
 it is not in pytoy's original rendering.
@@ -298,7 +298,7 @@ Source panel (per line):
 - **Argument line** (the address the current instruction reads/writes) → green
   (`#aaffaa`), prefix `**`.
 - **User-selected line** (clicked) → orange (`#ffcc66`). Selection wins over PC
-  and argument colour.
+  and argument color.
 - Auto-scroll so the PC line stays visible.
 
 Memory panel (per address):
@@ -307,10 +307,10 @@ Memory panel (per address):
   bytes. The `>>` text marker, however, is on the **opcode byte only** (the
   operand byte at PC+1 gets yellow background but a blank marker). Match this.
 - **Changed cell** (the address written in the *last* step) → the new "change"
-  colour (light blue `#99ccff`, §6 item 4). Persists until the next step.
+  color (light blue `#99ccff`, §6 item 4). Persists until the next step.
 - **Argument address** (the `mem[a]` this instruction touches) → green.
 
-Colour precedence, highest first: **selected (orange)** > **PC (yellow)** >
+Color precedence, highest first: **selected (orange)** > **PC (yellow)** >
 **change (blue)** > **argument (green)**.
 
 Rationale for PC above change: the change highlight persists until the next
@@ -320,7 +320,7 @@ wins over a lingering blue. Blue still shows wherever the changed cell is not
 currently the PC or the selection.
 
 Two precedence subtleties to reproduce exactly:
-- Selection wins on **background colour** only; it does **not** replace the
+- Selection wins on **background color** only; it does **not** replace the
   `>>`/`**` prefix marker. A selected line that is also the PC line shows orange
   background *with* a `>>` marker.
 - The **argument** highlight refers to the instruction *about to execute* (the
@@ -386,7 +386,7 @@ state and yank the user back to step 0 — unacceptable. The whole simulator sta
 current mode A/B) must survive a config change. Options, to choose at
 implementation: hoist the state into a `ViewModel` (survives recreation), and/or
 handle config changes so the Activity isn't recreated, and/or `rememberSaveable`
-for the small scalar state. The requirement is behavioural: **rotating the phone
+for the small scalar state. The requirement is behavioral: **rotating the phone
 must not restart the program.** This is on the manual test checklist (§7).
 
 ---
@@ -409,8 +409,8 @@ the assembler are unchanged.
 3. **Binary/decimal/hex toggle** for ACC and memory values, so learners can flip
    representations.
 
-4. **Change highlight (own colour, persistent).** Highlight what the last step
-   **wrote** in a **new colour not yet used** (yellow/orange/green are taken):
+4. **Change highlight (own color, persistent).** Highlight what the last step
+   **wrote** in a **new color not yet used** (yellow/orange/green are taken):
    light blue `#99ccff` (final value TBD at build time; magenta `#ff99dd` is the
    alternative). Fire on *write*, **not** on value change — so a `load` of the
    value already in ACC, or a `store` of the same value, still lights up (the
@@ -428,7 +428,7 @@ the assembler are unchanged.
    executes**, so the learner can study the delta. After Reset / at step 0 there
    is no change highlight.
    Precedence (see §5.2): blue sits **below** selected (orange) and PC (yellow)
-   but **above** the green argument colour. So on the changed cell blue wins over
+   but **above** the green argument color. So on the changed cell blue wins over
    green, but if that cell is the current PC byte or the clicked selection, those
    win over blue (the program counter is never hidden by a lingering highlight).
    **This one is also added to pytoy**, not just ktoy (already implemented there;
@@ -449,7 +449,7 @@ the assembler are unchanged.
 - Remember the two easy-to-miss semantics the snapshot run depends on: ACC masked
   `& 0xFF` every step and PC wrapping mod 256 — get either wrong and steps/memory
   diverge from the snapshot table.
-- GUI behaviour (highlighting, step/run/reset) tested where the Compose test
+- GUI behavior (highlighting, step/run/reset) tested where the Compose test
   harness allows; manual sign-off per target (Android / JVM / iOS / Web) is the
   real gate, tracked as a checklist.
 - **Rotation must not reset** (§5.5): explicit manual test on Android — load a
@@ -485,9 +485,9 @@ Still open / long term:
 Manfred wants the didactic improvements in pytoy too. These are pytoy changes,
 independent of the ktoy port, committed in the pytoy repo:
 
-- **Change highlight (definite):** in `simulator.py`, add a 4th highlight colour
+- **Change highlight (definite):** in `simulator.py`, add a 4th highlight color
   for the cell written in the last step (and/or ACC), persistent until the next
-  step, winning over green. Same colour as ktoy (`#99ccff`).
+  step, winning over green. Same color as ktoy (`#99ccff`).
 - **Byte-edit mode (proposed):** right-click / edit a memory cell; when editing
   raw bytes, hide the source split (see §4b.1).
 - **Step-back / undo (proposed):** snapshot per step to allow one step back.
@@ -541,7 +541,7 @@ so ktoy matches pytoy exactly:
 toyo examples, asserting final ACC + step count against pytoy's committed snapshot
 table) and an assembler test (20 cases: parseVal forms, happy path, and every
 error message including the did-you-mean / ignored-operand / too-big / source-
-line-echo behaviours).
+line-echo behaviors).
 
 ### 10.4 Example categorization (C | asm browser)
 
@@ -632,7 +632,7 @@ his request; the pytoy-consistent choice was taken where the ask was open.
     fans DOWN to all the statement's asm rows + bytes (as before); an **asm /
     memory click** resolves UP to the owning C line but lights ONLY the clicked
     row and its own bytes (no sibling-row fan-out). The VM tracks `selectedFromC`.
-11. **Scroll-to-selection (centred).** `scrollToLine()` scrolls each column so the
+11. **Scroll-to-selection (centered).** `scrollToLine()` scrolls each column so the
     focused line (selected line, else PC) lands mid-viewport, on selection change.
 12. **steps/sec stepper.** `StepsPerSecInput` = `−` / field / `+` (text
     `OutlinedButton`s, not material-icons — shape adapted from kotlin-common's
@@ -708,7 +708,7 @@ Spec (Manfred, same About structure in ktoy, PoCoView and the ksat playground):
   "[name] (MIT): note", only the name is a link: ktoy (this app), pytoy (the
   Python original ktoy is ported from), toycpu (the Toy CPU instruction set by
   Jim Hall, FreeDOS Project); last line "[Videos]: YouTube playlist" (no license
-  bracket). At the very bottom one small grey line "sha · committed <date> ·
+  bracket). At the very bottom one small gray line "sha · committed <date> ·
   built <date>" (" (modified)" if dirty, unknown parts left out). No font
   mention, no License block (reversed by §34).
 - **Examples as a dialog** in the ksat playground style (was a full-screen
@@ -735,7 +735,7 @@ fresh-reviewer passes):
 
 1. **Draggable dividers** between the panels, side by side and stacked, so the
    split is not fixed at equal shares. `SplitPane` / `dragSplit` (tested): a drag
-   moves only the two neighbours, each keeps at least 80 dp. The shares live in
+   moves only the two neighbors, each keeps at least 80 dp. The shares live in
    the VM (`wideWeights`, `stackedWeights`, per panel), not persisted. Stacked
    memory still starts at weight 2. Resize cursor on desktop and web.
 2. **Edit in all three layers.** Double-click / double-tap a column, or Edit… in
@@ -818,14 +818,14 @@ test `aSingleStopShowsStoppedAfterOneStep`, pytoy `tests/test_stop_step.py`.
   the browser); now both bars use the low bordered field, 40 dp (button height)
   or 34 dp compact. UI test compares the field with the Step button.
 
-## 17. 2026-11-04: Neutral colours, menu bar
+## 17. 2026-11-04: Neutral colors, menu bar
 
 - **No pink tint** (Manfred: "warum verpasst du der ganzen app nen leichten
   rotstich?"). It came from Material 3's default scheme (background #FFFBFE,
   dialogs/menus #ECE6F0), not from a recent change. `KtoyTheme` (App.kt) keeps
-  the defaults but sets the background and all surface colours to white / plain
-  greys.
-- **Menu bar looks like one**: the top row (menus + title) sits on a grey bar.
+  the defaults but sets the background and all surface colors to white / plain
+  grays.
+- **Menu bar looks like one**: the top row (menus + title) sits on a gray bar.
 - **One click switches menus**: with File open, a click on View closes File and
   opens View (before, the first click only closed File). One `openMenu` state
   for all menus; the popups are not focusable, so the outside click reaches
@@ -840,8 +840,8 @@ test `aSingleStopShowsStoppedAfterOneStep`, pytoy `tests/test_stop_step.py`.
   assembly and memory panels scroll so the PC's line (">>") is in the middle.
   This existed before but assumed a fixed 34 px row, so the line ended up
   elsewhere; the row height is now measured from the mono font. A selected line
-  still wins over the PC. The last lines of a program can't be centred (the
-  scroll stops at the end). UI tests check the centring in all three panels,
+  still wins over the PC. The last lines of a program can't be centered (the
+  scroll stops at the end). UI tests check the centering in all three panels,
   the toggle, and the button order.
 
 ## 19. 2026-11-04: Fibonacci fib(7), step counts in every example
@@ -869,7 +869,7 @@ the last selected example still selected, the same scroll position
 
 ## 21. 2026-11-04: Invalid opcodes
 
-- Manfred: keep Jim Hall's toycpu behaviour, an invalid opcode is a NOP. Valid
+- Manfred: keep Jim Hall's toycpu behavior, an invalid opcode is a NOP. Valid
   are the 14 opcodes (0, 1, 2, 15, 17..25, 128); every other byte is invalid.
 - New menu **Execution -> Invalid opcode**: NOP (like toycpu, default) / Stop
   with an error / Always ask.
@@ -1049,7 +1049,7 @@ Manfred: keep the code simple.
 
 ## 29. 2026-11-06: Select view in the cell editor
 
-- Bytecode "Edit line" opens on a Select view: the operations in opcode order, labelled
+- Bytecode "Edit line" opens on a Select view: the operations in opcode order, labeled
   with their code (`STOP(0)`, `RIGHT(1)`, ...), then the values 0..255 in a 16x16 grid.
 - A click writes the value and closes the dialog (Interpretation of "sobald man da drauf
   klickt schreibt ers hin"), so this view has only Cancel.
@@ -1101,7 +1101,7 @@ Manfred: keep the code simple.
   follows bytecode edits of cells 0..239 only, so typing into the I/O panel never rebuilds.
   Save & X in an edit dialog does not build a second time.
 - Every C example's result is what main returns: both compilers leave it in ACC at stop.
-- The panels centre a line only after their first layout (the memory column opened scrolled by
+- The panels center a line only after their first layout (the memory column opened scrolled by
   about two rows, hiding its header and address 0).
 - Disassemble reads more like the hand-written examples (Manfred: "assembly to bytecode and back
   should give about the same code"; comments and names may differ). Checked on every assembly
@@ -1115,8 +1115,8 @@ Manfred: keep the code simple.
 
 Prompt: "kannst du bitte wie in ../sat-chess-kotlin den style machn? da is obn ne schöne leiste … evtl color theme etc auch anpassen".
 
-- The menu bar is one grey strip (#E6E8EB) across the full width at the top, no rounded corners or margin; the program title stays on its right.
-- The colour scheme is the sat-chess one: teal primary (#2F5D62), neutral white/grey surfaces. The highlight colours of the panels are unchanged.
+- The menu bar is one gray strip (#E6E8EB) across the full width at the top, no rounded corners or margin; the program title stays on its right.
+- The color scheme is the sat-chess one: teal primary (#2F5D62), neutral white/gray surfaces. The highlight colors of the panels are unchanged.
 
 ## 33. Confirm dialog text, auto build confirm
 
@@ -1160,7 +1160,7 @@ Manfred: the examples say in their header whether they use I/O ("hab ich dir nic
 ## 38. Memory as a 16 / 8 column grid; OP and ARG in decimal
 
 - Manfred: View gets a Memory choice: single column (default, unchanged: address and value in decimal and binary, highlights), 16 columns (16×16) or 8 columns (8×32). The grids work like the mini simulator's `-v` dump: only decimal values, no addresses, right-aligned in 3, the program counter's cell marked with `*`. Remembered like the other View settings.
-- Grid cells keep the list view's highlight colours (selection, PC bytes, argument, changed cell) and a tap selects the address. Right-click / long-press opens the same menu as the single-column view: Edit… and Edit address i… (Manfred, 2026-11-24; the asm and C panels keep Edit line…).
+- Grid cells keep the list view's highlight colors (selection, PC bytes, argument, changed cell) and a tap selects the address. Right-click / long-press opens the same menu as the single-column view: Edit… and Edit address i… (Manfred, 2026-11-24; the asm and C panels keep Edit line…).
 - 16 columns are wider than a phone panel; the panel then scrolls sideways inside itself, the page never does.
 - Status block: the opcode in decimal as well, like the mini simulator's `op=`: `OP=20=b00010100`, and for a two-byte instruction a second line `ARG=10=b00001010` (Manfred: "das andre heißt extra irgendwie"; read as the operand byte, named ARG). This replaces `OP1=` / `OP2=b.. b..`.
 
@@ -1172,7 +1172,7 @@ Manfred: the examples say in their header whether they use I/O ("hab ich dir nic
 
 Manfred: integer inputs are huge (Material's text field is at least 280 dp wide and 56 dp high), make
 them reasonable everywhere. The steps/sec field was already compact; its bordered field is now one
-shared `NumberField` (1 dp grey rounded border, mono text centred vertically, as high as the buttons
+shared `NumberField` (1 dp gray rounded border, mono text centered vertically, as high as the buttons
 next to it, as wide as the longest allowed value: "1000.0" for steps/sec). The cell editor's Type
 view uses it too instead of the OutlinedTextField: 10 characters wide ("0b11111111"), the hint
 "decimal, binary b1010 or hex 0x1f" as a small line above, a red border while the parse error is
@@ -1255,3 +1255,9 @@ reviewer; fix the errors a review found; and "ACC/PC editierbar machen" for the 
   takes as many characters as ready says; in the C intro == and != are exact, comparisons bind
   weaker than & ^ |, no / or %, no globals; unknown opcodes with the bit for 16 set are two bytes
   long; Help says PC edits only matter before stop.
+
+## 47. American spelling (2026-11-30)
+
+- Manfred: "amerikanisch passt". American spelling everywhere: color, center, gray, neighbor,
+  behavior, labeled, canceled, -ize, in UI strings, error messages, comments, tests, identifiers and
+  this doc. No persisted name (prefs keys, file formats) was British, so nothing persisted changed.

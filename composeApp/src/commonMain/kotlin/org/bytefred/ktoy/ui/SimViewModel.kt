@@ -83,7 +83,7 @@ class SimViewModel : ViewModel() {
     var layoutMode by mutableStateOf(LayoutMode.entries.firstOrNull { it.name == loadPref(LAYOUT_PREF) } ?: LayoutMode.AUTO)
 
     // View -> Auto-scroll to PC: on Step / Run every panel scrolls so the PC's
-    // line (">>") is centred.
+    // line (">>") is centered.
     var autoScroll by mutableStateOf(loadPref(AUTO_SCROLL_PREF) != "false")
 
     // View -> Memory: single column (default) or a 16 / 8 column grid of values.
@@ -171,7 +171,7 @@ class SimViewModel : ViewModel() {
     // ASCII by default (the user reads I/O as characters most of the time).
     var ioFormat by mutableStateOf(IoFormat.ASCII)
 
-    // the auto-run coroutine, kept so it can be cancelled the instant any other
+    // the auto-run coroutine, kept so it can be canceled the instant any other
     // action touches the machine (load / reset / manual step / edit) — otherwise
     // a loop sitting in delay() could wake and step a just-swapped machine.
     private var runJob: Job? = null
@@ -399,7 +399,7 @@ class SimViewModel : ViewModel() {
 
     /**
      * A file save finished ([name], at [path] if the platform has paths) or was
-     * cancelled (null). Saving the program's highest level makes that file the
+     * canceled (null). Saving the program's highest level makes that file the
      * current one (Reload, title); a lower level is only an export. A pending
      * action goes on once nothing is unsaved; else "Save changes?" stays and
      * names what is left.

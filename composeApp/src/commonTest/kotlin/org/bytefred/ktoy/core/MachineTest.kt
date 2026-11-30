@@ -8,7 +8,7 @@ import kotlin.test.assertTrue
 /**
  * Tests the Machine's "# old: N" bookkeeping (changedCellPrev): a STORE records
  * the overwritten cell's previous value for exactly one step, non-STORE steps
- * clear it, and step-back restores it. Ports pytoy's changed_cell_prev behaviour.
+ * clear it, and step-back restores it. Ports pytoy's changed_cell_prev behavior.
  */
 class MachineTest {
 

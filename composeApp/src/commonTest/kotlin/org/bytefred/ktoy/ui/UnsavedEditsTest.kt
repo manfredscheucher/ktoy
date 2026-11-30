@@ -82,12 +82,12 @@ class UnsavedEditsTest {
     }
 
     @Test
-    fun saveThenGoOnButACancelledSaveStops() {
+    fun saveThenGoOnButACanceledSaveStops() {
         val vm = asmVm()
         vm.saveAsmDraft("stop\n")
         var ran = false
         vm.leave { ran = true }
-        vm.fileSaved(null)          // the file dialog was cancelled
+        vm.fileSaved(null)          // the file dialog was canceled
         assertFalse(ran)
         assertNull(vm.pendingLeave)
         assertTrue(vm.unsavedEdits)

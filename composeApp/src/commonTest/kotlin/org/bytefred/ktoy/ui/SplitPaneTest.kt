@@ -12,7 +12,7 @@ class SplitPaneTest {
     }
 
     @Test
-    fun dragMovesOnlyTheTwoNeighbours() {
+    fun dragMovesOnlyTheTwoNeighbors() {
         // 3 equal panels in 900 px: 300 each; move the first divider 150 px right
         val w = dragSplit(listOf(1f, 1f, 1f), 0, 150f, 900f, 50f)
         assertWeights(listOf(1.5f, 0.5f, 1f), w)

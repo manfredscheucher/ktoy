@@ -40,7 +40,7 @@ expect fun readTextFile(path: String): String?
  * Remember a file-save launcher. The returned lambda takes (suggestedName,
  * extension, text) and writes it out: a Save dialog on desktop/Android/iOS, a
  * blob download in the browser. [onSaved] is called with the file name (and its
- * path, where the platform has one) on success, or null if cancelled/unsupported.
+ * path, where the platform has one) on success, or null if canceled/unsupported.
  */
 @Composable
 expect fun rememberFileSaver(

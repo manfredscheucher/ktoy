@@ -50,7 +50,7 @@ sealed class Expr {
 sealed class Stmt {
     /**
      * 1-based C source line this statement came from, or null if it has no C
-     * origin (nodes synthesised by the lifter/codegen). Set by the parser and
+     * origin (nodes synthesized by the lifter/codegen). Set by the parser and
      * carried through fold/rename/lift via [carryLine]. Only consumed when
      * compileSource is called with annotateCLines = true, where codegen tags
      * each emitted asm line with a `# @c:N` marker. A plain `var` (not a

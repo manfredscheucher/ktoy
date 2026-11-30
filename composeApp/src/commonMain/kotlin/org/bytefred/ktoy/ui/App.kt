@@ -194,7 +194,7 @@ private fun TreeLeaf(name: String, depth: Int, selected: Boolean, onSelect: () -
     }
 }
 
-/** Teal accents on neutral white and plain grey backgrounds (the sat-chess-kotlin colours). */
+/** Teal accents on neutral white and plain gray backgrounds (the sat-chess-kotlin colors). */
 private val KtoyColors = lightColorScheme(
     primary = Color(0xFF2F5D62),
     onPrimary = Color.White,

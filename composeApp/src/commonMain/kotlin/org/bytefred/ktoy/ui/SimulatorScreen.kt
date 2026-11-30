@@ -88,7 +88,7 @@ fun SimulatorScreen(vm: SimViewModel, onLoad: () -> Unit) {
     val (changedCLines, changedRows) = vm.changeSets()
 
     Column(Modifier.fillMaxSize()) {
-        // Menu bar + the header (app name, web subtitle, program name): one grey bar across the top.
+        // Menu bar + the header (app name, web subtitle, program name): one gray bar across the top.
         Row(
             Modifier.fillMaxWidth()
                 .background(MENU_BAR_COLOR)
@@ -129,7 +129,7 @@ fun SimulatorScreen(vm: SimViewModel, onLoad: () -> Unit) {
 
             // Adaptive columns, like pytoy: C (only for a C load) | asm (only with
             // source) | CPU & memory (always). Side by side when wide, stacked when
-            // narrow; each in a labelled, bordered box.
+            // narrow; each in a labeled, bordered box.
             BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
                 val cols = (if (vm.hasCSource) 1 else 0) +
                     (if (vm.hasSource) 1 else 0) + 1
@@ -374,7 +374,7 @@ private fun StatusBlock(vm: SimViewModel, symOf: (Int) -> String, onEditRegister
     val opByte = m.mem[m.pc]
     val argByte = if (dec.argAddr != null) m.mem[(m.pc + 1) % 256] else null
     // ACC: green when stopped (final result), blue when the last step wrote it
-    val accColour: Color? = when {
+    val accColor: Color? = when {
         m.stopped && m.stepCount > 0 -> HL_ARG
         m.accWritten && m.stepCount > 0 -> HL_CHANGE
         else -> null
@@ -384,7 +384,7 @@ private fun StatusBlock(vm: SimViewModel, symOf: (Int) -> String, onEditRegister
         Text(header, style = MonoStyle)
         HighlightRow(
             "  ACC=${m.acc}=b${bin8(m.acc)}",
-            if (accColour != null) listOf(accColour) else emptyList(),
+            if (accColor != null) listOf(accColor) else emptyList(),
             Modifier.editOnSecondary(gestures) { onEditRegister(Register.ACC) }.testTag("status-acc"),
         )
         Text(
@@ -421,7 +421,7 @@ private fun SourcePanel(
 
     val vScroll = rememberScrollState()
     val hScroll = rememberScrollState()
-    // keep the focused asm line centred: a selected row (a click elsewhere
+    // keep the focused asm line centered: a selected row (a click elsewhere
     // resolved here) wins, else the current PC line while stepping / running
     // (like pytoy's ensureCursorVisible; View -> Auto-scroll to PC). Fires only
     // when the line changes, so tapping doesn't fight the view.
@@ -443,23 +443,23 @@ private fun SourcePanel(
             }
             val changed = m.lineChanged(line.addr, line.bytes.size)
             var text = if (line.orig.isNotEmpty()) "$marker ${line.orig.trimEnd()}" else marker
-            val colours = mutableListOf<Color>()
+            val colors = mutableListOf<Color>()
             // the transitive selection: a click in ANY column resolves to the asm
             // rows that light up here (a selected C line maps to several rows)
-            if (i in selAsmRows || vm.isMarked("asm", i)) colours.add(HL_SELECTED)
-            if (i in pcLines) colours.add(HL_PC)
-            if (i == argLine) colours.add(HL_ARG)
+            if (i in selAsmRows || vm.isMarked("asm", i)) colors.add(HL_SELECTED)
+            if (i in pcLines) colors.add(HL_PC)
+            if (i == argLine) colors.add(HL_ARG)
             // a STORE just overwrote a byte: its owning asm row goes red too
             // (change propagation), even when the written value equals the original
-            if (i in changedRows && HL_CODE !in colours) colours.add(HL_CODE)
+            if (i in changedRows && HL_CODE !in colors) colors.add(HL_CODE)
             if (changed) {
                 if (line.isData) {
                     text = "$marker ${line.orig.trimEnd()}  # current value: ${m.mem[line.addr!!]}"
-                    colours.add(HL_DATA)
+                    colors.add(HL_DATA)
                 } else {
                     val raw = (0 until line.bytes.size).joinToString(" ") { m.mem[(line.addr!! + it) % 256].toString() }
                     text = "$marker ${line.orig.trimEnd()}  # now bytes: $raw"
-                    if (HL_CODE !in colours) colours.add(HL_CODE)
+                    if (HL_CODE !in colors) colors.add(HL_CODE)
                 }
             }
             // tapping a source line selects its address (resolves across all
@@ -470,7 +470,7 @@ private fun SourcePanel(
                 menu, gestures, i to line.addr, { line.addr?.let { vm.select(it) } },
                 { line.addr?.let { vm.select(it); vm.holdScroll("asm") } ?: vm.markRow("asm", i) }, onEdit,
             ) { onEditLine(i) }
-            HighlightRow(gutter + text, colours, rowMod)
+            HighlightRow(gutter + text, colors, rowMod)
         }
     }
     }
@@ -522,7 +522,7 @@ private fun MemoryPanel(
     val m = vm.machine ?: return
     // Show ALL 256 addresses. Addresses the program actually occupies (a listing
     // line's byte(s)) or that were written at runtime are "used"; the rest are
-    // untouched zero bytes, shown greyed out rather than hidden.
+    // untouched zero bytes, shown grayed out rather than hidden.
     // A plain set: we only ever test membership (the panel iterates 0..255),
     // so no ordering is needed — and sortedSetOf is JVM-only (breaks js/wasm).
     val usedAddrs = remember(vm.tick, vm.listing) {
@@ -541,7 +541,7 @@ private fun MemoryPanel(
     val header = "   " + "addr (binary)".padStart(14) + " -> " + "value (binary)"
     val vScroll = rememberScrollState()
     // scroll so a selected cell (or, failing that, the PC if View -> Auto-scroll
-    // to PC is on) is centred. +1 for the header row above address 0.
+    // to PC is on) is centered. +1 for the header row above address 0.
     val focusAddr = selAddrs.minOrNull() ?: m.pc.takeIf { vm.autoScroll }
     scrollToLine(vScroll, focusAddr?.plus(1), vm.scrollHeld("mem"))
     val hScroll = rememberScrollState()
@@ -570,13 +570,13 @@ private fun MemoryPanel(
             // the statement here; an asm/memory click lights only the clicked
             // row's own bytes (pytoy's sel_addrs)
             // selected, PC, argument, change: all the roles this cell has
-            val colours = buildList {
+            val colors = buildList {
                 if (a in selAddrs) add(HL_SELECTED)
                 if (a in pcBytes) add(HL_PC)
                 if (a == argAddr) add(HL_ARG)
                 if (!m.stopped && a == m.changedCell) add(HL_CHANGE)
             }
-            // untouched, non-program bytes are shown greyed out
+            // untouched, non-program bytes are shown grayed out
             val textColor = if (a in usedAddrs) Color.Black else Color(0xFFAAAAAA)
             // tap selects the cell; right-click / long-press opens the edit menu
             Box(
@@ -585,7 +585,7 @@ private fun MemoryPanel(
                     lineLabel = editAddressLabel(a),
                 ) { onEditLine(a) }
             ) {
-                HighlightRow(text, colours, textColor = textColor)
+                HighlightRow(text, colors, textColor = textColor)
             }
         }
     }
@@ -595,7 +595,7 @@ private fun MemoryPanel(
 /**
  * View -> Memory as a grid: [cols] decimal values per row, no addresses, the PC's
  * cell marked with `*` (the mini simulator's `-v` dump). Cells keep the list
- * view's highlight colours; a tap selects the address, right-click / long-press
+ * view's highlight colors; a tap selects the address, right-click / long-press
  * opens the same Edit… / Edit line… menu as the single-column view.
  */
 @Composable
@@ -623,10 +623,10 @@ private fun MemoryGrid(
                     a == vm.machine?.changedCell && vm.machine?.stopped == false -> HL_CHANGE
                     else -> Color.Transparent
                 }
-                val colour = if (a in usedAddrs) Color.Black else Color(0xFFAAAAAA)
+                val color = if (a in usedAddrs) Color.Black else Color(0xFFAAAAAA)
                 Text(
                     memoryGridCell(mem[a], a == pc),
-                    style = MonoStyle.copy(color = colour),
+                    style = MonoStyle.copy(color = color),
                     softWrap = false,
                     maxLines = 1,
                     modifier = Modifier.background(bg).editableRow(
@@ -676,7 +676,7 @@ private fun CSourcePanel(
 
     LabeledPanel(if (draft != null) "C source (modified)" else "C source", modifier, switch) {
         val vScroll = rememberScrollState()
-        // keep the selected C line visible (centred) when a click in another
+        // keep the selected C line visible (centered) when a click in another
         // column resolves to a C statement here; falls back to the PC's C line.
         val pcLine = pcCLine?.takeIf { vm.autoScroll }
         scrollToLine(vScroll, if (draft != null) null else selCLines.minOrNull()?.minus(1) ?: pcLine?.minus(1), vm.scrollHeld("c"))
@@ -687,12 +687,12 @@ private fun CSourcePanel(
         ScrollColumn(vScroll, hScroll) {
             lines.forEachIndexed { i, line ->
                 val cLine = i + 1   // 1-based, matching the markers
-                val colours = mutableListOf<Color>()
-                if (vm.isMarked("c", cLine)) colours.add(HL_SELECTED)
+                val colors = mutableListOf<Color>()
+                if (vm.isMarked("c", cLine)) colors.add(HL_SELECTED)
                 if (draft == null) {
-                    if (cLine in selCLines) colours.add(HL_SELECTED)
-                    if (cLine == pcCLine) colours.add(HL_PC)
-                    if (cLine in changedCLines) colours.add(HL_CODE)
+                    if (cLine in selCLines) colors.add(HL_SELECTED)
+                    if (cLine == pcCLine) colors.add(HL_PC)
+                    if (cLine in changedCLines) colors.add(HL_CODE)
                 }
                 val gutter = if (vm.showLineNumbers)
                     "${cLine.toString().padStart(gutterWidth)} | " else ""
@@ -700,7 +700,7 @@ private fun CSourcePanel(
                 // Edit… menu
                 HighlightRow(
                     gutter + line,
-                    colours,
+                    colors,
                     Modifier.editableRow(
                         menu, gestures, cLine to draft, { if (draft == null) vm.selectCLine(cLine) },
                         { if (draft == null && vm.cLineHasCode(cLine)) { vm.selectCLine(cLine); vm.holdScroll("c") } else vm.markRow("c", cLine) }, onEditC,
@@ -713,7 +713,7 @@ private fun CSourcePanel(
 }
 
 /**
- * Scroll [state] so the row at [lineIndex] (0-based) is centred in the
+ * Scroll [state] so the row at [lineIndex] (0-based) is centered in the
  * viewport, whenever [lineIndex] changes. Used so a click in one column scrolls
  * the others to the matching line, and to follow the PC. The row height is
  * measured from [MonoStyle] (every row is one line of it) and the column's 4 dp
@@ -725,7 +725,7 @@ private fun scrollToLine(state: androidx.compose.foundation.ScrollState, lineInd
     val topPx = with(LocalDensity.current) { 4.dp.roundToPx() }
     LaunchedEffect(lineIndex) {
         if (lineIndex != null && !held) {
-            // before the first layout the viewport is 0 high and the centring would scroll too far
+            // before the first layout the viewport is 0 high and the centering would scroll too far
             snapshotFlow { state.viewportSize }.first { it > 0 }
             val target = topPx + lineIndex * rowPx + rowPx / 2 - state.viewportSize / 2
             state.animateScrollTo(target.coerceIn(0, state.maxValue))

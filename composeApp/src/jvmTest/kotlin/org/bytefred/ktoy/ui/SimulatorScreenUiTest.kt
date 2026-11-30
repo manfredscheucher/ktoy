@@ -116,7 +116,7 @@ class SimulatorScreenUiTest {
         val asm = vm.wideWeights.getValue(Panel.ASM)
         val mem = vm.wideWeights.getValue(Panel.MEMORY)
         assertTrue(asm > mem, "asm $asm should have grown against memory $mem")
-        assertEquals(2f, asm + mem, 1e-3f, "a drag only moves share between the two neighbours")
+        assertEquals(2f, asm + mem, 1e-3f, "a drag only moves share between the two neighbors")
     }
 
     @Test
@@ -963,11 +963,11 @@ class SimulatorScreenUiTest {
         }
         waitForIdle()
         assertEquals(Color.White, bg)
-        assertTrue(dialog.red == dialog.green && dialog.green == dialog.blue, "dialog colour $dialog is not grey")
+        assertTrue(dialog.red == dialog.green && dialog.green == dialog.blue, "dialog color $dialog is not gray")
     }
 
     // goto over 80 nops, so the PC lands far below the first screenful; data
-    // lines after it, so it is not the last line (which can't be centred)
+    // lines after it, so it is not the last line (which can't be centered)
     private val longAsm = "goto end\n" + "nop\n".repeat(80) + "end: stop\n" + "0\n".repeat(60)
 
     private fun ComposeUiTest.pcRowIn(panel: String) =
@@ -977,8 +977,8 @@ class SimulatorScreenUiTest {
     private fun ComposeUiTest.viewportOf(panel: String) =
         onNode(hasTestTag("scroll-area") and hasAnyAncestor(hasTestTag("panel-$panel"))).fetchSemanticsNode().boundsInRoot
 
-    /** The PC row's centre is within a row or two of the viewport's centre. */
-    private fun ComposeUiTest.assertPcRowCentred(panel: String) {
+    /** The PC row's center is within a row or two of the viewport's center. */
+    private fun ComposeUiTest.assertPcRowCentered(panel: String) {
         val row = pcRowIn(panel).fetchSemanticsNode().boundsInRoot
         val box = viewportOf(panel)
         val diff = kotlin.math.abs(row.center.y - box.center.y)
@@ -994,8 +994,8 @@ class SimulatorScreenUiTest {
         mainClock.advanceTimeBy(2000)
         waitForIdle()
         assertEquals(82, vm.machine!!.pc)   // goto (2 bytes) + 80 one-byte nops
-        assertPcRowCentred("Assembly")
-        assertPcRowCentred("CPU & memory")
+        assertPcRowCentered("Assembly")
+        assertPcRowCentered("CPU & memory")
     }
 
     @Test

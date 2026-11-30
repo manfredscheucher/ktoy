@@ -82,7 +82,7 @@ actual fun rememberFileSaver(
         if (ok) {
             val share = UIActivityViewController(
                 activityItems = listOf(url), applicationActivities = null)
-            // only a finished share counts as saved, not a cancelled sheet
+            // only a finished share counts as saved, not a canceled sheet
             share.completionWithItemsHandler = { _, completed, _, _ ->
                 onSaved(if (completed) fileName else null, null)
             }

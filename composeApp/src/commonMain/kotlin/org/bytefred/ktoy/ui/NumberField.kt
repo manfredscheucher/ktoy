@@ -24,7 +24,7 @@ import androidx.compose.ui.unit.dp
 private val FIELD_PADDING = 6.dp
 
 /**
- * A compact number input: a low field with a 1 dp grey rounded border, mono text centred
+ * A compact number input: a low field with a 1 dp gray rounded border, mono text centered
  * vertically, [height] high (as high as the buttons next to it) and [chars] characters wide (the
  * longest allowed value). Material's OutlinedTextField is at least 280 dp wide and 56 dp high,
  * far bigger than a number. The border turns red when [isError]. Used by the steps/sec stepper
@@ -50,7 +50,7 @@ fun NumberField(
         singleLine = true,
         textStyle = style,
         modifier = Modifier.width(width).height(height).testTag(tag),
-        // centre the text vertically instead of fixed padding, so a larger
+        // center the text vertically instead of fixed padding, so a larger
         // system font scale doesn't clip it
         decorationBox = { inner ->
             Box(

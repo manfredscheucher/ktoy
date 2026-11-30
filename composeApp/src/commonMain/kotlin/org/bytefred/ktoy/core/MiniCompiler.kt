@@ -679,7 +679,7 @@ private class MiniGen(funcsList: List<MiniFunc>) {
             }
             is MiniStmt.ArrayDecl -> {
                 if (s.name in vars || s.name in arrays) throw MiniError("'${s.name}' already declared")
-                if (s.inits.size > s.size) throw MiniError("too many initialisers for '${s.name}'")
+                if (s.inits.size > s.size) throw MiniError("too many initializers for '${s.name}'")
                 val tag = "${curFunc}__${s.name}"        // per-function: no collisions
                 val base = "abase_$tag"
                 val data = "adata_$tag"
