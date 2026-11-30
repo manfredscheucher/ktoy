@@ -371,7 +371,7 @@ private fun CheckItem(label: String, checked: Boolean, onToggle: () -> Unit) {
     )
 }
 
-/** About: description, feedback box, the projects with their licenses, build identity, license texts. */
+/** About: description, source code link, related links, terms (web), version, license texts, feedback box last. */
 @Composable
 private fun AboutDialog(onDismiss: () -> Unit) {
     AlertDialog(
@@ -383,9 +383,12 @@ private fun AboutDialog(onDismiss: () -> Unit) {
             Column(Modifier.verticalScroll(vScroll)) {
                 Text("ktoy is a Kotlin simulator for the Toy CPU, an educational computer that shows how computers work, from the instruction set to running code.")
                 Spacer(Modifier.height(8.dp))
-                FeedbackBox()
+                Row {
+                    Text("The code is open source (MIT): ", Modifier.padding(vertical = 2.dp))
+                    LinkText("github.com/manfredscheucher/ktoy", "https://github.com/manfredscheucher/ktoy")
+                }
                 Spacer(Modifier.height(8.dp))
-                ProjectLine("ktoy", "https://github.com/manfredscheucher/ktoy", "this app")
+                Text("Related links", style = MaterialTheme.typography.titleSmall)
                 ProjectLine("toycpu", "https://github.com/freedosproject/toycpu", "the Toy CPU instruction set by Jim Hall (FreeDOS Project)")
                 ProjectLine("Videos", PLAYLIST_URL, "YouTube playlist", license = null)
                 if (isWeb) {
@@ -420,6 +423,8 @@ private fun AboutDialog(onDismiss: () -> Unit) {
                         Text(notice.text, style = MaterialTheme.typography.bodySmall)
                     }
                 }
+                Spacer(Modifier.height(8.dp))
+                FeedbackBox()
             }
             }
         },

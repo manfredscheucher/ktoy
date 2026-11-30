@@ -1199,3 +1199,10 @@ PoCoView, ArrView, RotSysView). The video link stays the English playlist as it 
 Manfred asked for a more general About description that mentions Kotlin. "A Toy CPU toolbox:
 simulator, assembler, C compiler." became "ktoy is a Kotlin simulator for the Toy CPU, an
 educational computer that shows how computers work, from the instruction set to running code."
+
+## 44. About layout, same in all apps (2026-11-30)
+
+Manfred: "the code is open source" with the GitHub link, "Related links" (toycpu by Jim Hall, the
+YouTube playlist), the feedback box at the very bottom. Confirmed order: description, "The code is
+open source (MIT): github.com/manfredscheucher/ktoy", Related links, Terms & privacy (web),
+Version information, License texts, feedback box. Same in PoCoView, ArrView, RotSysView.
