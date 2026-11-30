@@ -49,6 +49,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLinkStyles
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.PopupProperties
@@ -383,10 +387,7 @@ private fun AboutDialog(onDismiss: () -> Unit) {
             Column(Modifier.verticalScroll(vScroll)) {
                 Text("ktoy is a Kotlin simulator for the Toy CPU, an educational computer that shows how computers work, from the instruction set to running code.")
                 Spacer(Modifier.height(8.dp))
-                Row {
-                    Text("The code is open source (MIT): ", Modifier.padding(vertical = 2.dp))
-                    LinkText("github.com/manfredscheucher/ktoy", "https://github.com/manfredscheucher/ktoy")
-                }
+                SourceCodeLine("https://github.com/manfredscheucher/ktoy")
                 Spacer(Modifier.height(8.dp))
                 Text("Related links", style = MaterialTheme.typography.titleSmall)
                 ProjectLine("toycpu", "https://github.com/freedosproject/toycpu", "the Toy CPU instruction set by Jim Hall (FreeDOS Project)")
@@ -501,6 +502,22 @@ private fun LinkText(label: String, url: String) {
  * browser is installed, the JVM when the desktop can't browse. Then just nothing
  * happens.
  */
+/** About line "The code is open source (MIT): github.com/..."; the link is inline, so it wraps with the text. */
+@Composable
+private fun SourceCodeLine(url: String) {
+    val uri = LocalUriHandler.current
+    val label = url.removePrefix("https://")
+    val text = "The code is open source (MIT): $label"
+    val linkStyles = TextLinkStyles(SpanStyle(color = Color(0xFF1A4FB0), textDecoration = TextDecoration.Underline))
+    Text(
+        buildAnnotatedString {
+            append(text)
+            addLink(LinkAnnotation.Clickable(url, linkStyles) { openUriSafely(uri, url) }, text.length - label.length, text.length)
+        },
+        Modifier.padding(vertical = 2.dp),
+    )
+}
+
 private fun openUriSafely(uri: UriHandler, url: String) {
     try { uri.openUri(url) } catch (e: Exception) { }
 }
