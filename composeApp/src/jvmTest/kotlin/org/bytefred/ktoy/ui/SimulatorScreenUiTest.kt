@@ -207,6 +207,55 @@ class SimulatorScreenUiTest {
     }
 
     @Test
+    fun rightClickOnAccOrPcSetsItAndUndoTakesItBack() = runComposeUiTest {
+        val vm = SimViewModel().apply { loadFromFile("prog.toys", asmSrc) }
+        show(vm)
+        onNodeWithText("Step").performClick()
+        waitForIdle()
+        assertEquals(42, vm.machine!!.acc)
+        onNodeWithTag("status-acc").performMouseInput { rightClick() }
+        waitForIdle()
+        onNodeWithText("Enter new value for ACC").assertExists()
+        onNodeWithTag("edit-view-type").performClick()
+        waitForIdle()
+        onNodeWithTag("edit-value").performTextReplacement("0")
+        onNodeWithText("Save").performClick()
+        waitForIdle()
+        assertEquals(0, vm.machine!!.acc)
+        onNodeWithTag("status-acc").assertTextContains("ACC=0=", substring = true)
+
+        onNodeWithTag("status-pc").performMouseInput { rightClick() }
+        waitForIdle()
+        onNodeWithText("Enter new value for PC").assertExists()
+        onNodeWithTag("edit-value").performTextReplacement("0")
+        onNodeWithText("Save").performClick()
+        waitForIdle()
+        assertEquals(0, vm.machine!!.pc)
+        onNodeWithTag("status-pc").assertTextContains("PC=0", substring = true)
+
+        onNodeWithText("Undo").performClick()
+        waitForIdle()
+        assertEquals(2, vm.machine!!.pc)
+        onNodeWithText("Undo").performClick()
+        waitForIdle()
+        assertEquals(42, vm.machine!!.acc)
+    }
+
+    @Test
+    fun longPressOnPcSetsItOnTouchPlatforms() = runComposeUiTest {
+        val vm = SimViewModel().apply { loadFromFile("prog.toys", asmSrc) }
+        show(vm, gestures = EditGestures(rightClick = false, longPress = true))
+        onNodeWithTag("status-pc").performTouchInput { longClick() }
+        waitForIdle()
+        onNodeWithText("Enter new value for PC").assertExists()
+        onNodeWithTag("edit-view-select").performClick()
+        waitForIdle()
+        onNodeWithTag("pick-val-2").performClick()
+        waitForIdle()
+        assertEquals(2, vm.machine!!.pc)
+    }
+
+    @Test
     fun longPressOffersEditOnTouchPlatforms() = runComposeUiTest {
         val vm = SimViewModel().apply { loadFromFile("prog.toys", asmSrc) }
         show(vm, gestures = EditGestures(rightClick = false, longPress = true))
@@ -738,6 +787,7 @@ class SimulatorScreenUiTest {
         onNodeWithText("Instruction set", substring = true).performClick()
         waitForIdle()
         onNodeWithText("the only conditional", substring = true).assertExists()
+        onNodeWithText("Basics: stop, nop, load, store", substring = true).assertExists()
         onNodeWithTag("instruction-table").assertExists()
         assertEquals(before + 1, onAllNodesWithTag("vscroll-thumb").fetchSemanticsNodes().size, "the dialog has a scrollbar")
     }

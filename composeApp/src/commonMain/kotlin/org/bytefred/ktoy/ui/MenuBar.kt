@@ -64,10 +64,10 @@ import org.bytefred.ktoy.GeneratedVersionInfo
 import org.bytefred.ktoy.core.ExampleKind
 
 /**
- * The simulator's menu bar: File (Load/Reload/Save), one menu per layer of the
+ * The simulator's menu bar: Program (Examples/Empty/Load/Reload/Save), one menu per layer of the
  * build pipeline — C (Edit, Compile, compiler), Assembly (Edit, Assemble),
  * Bytecode (Edit line, Disassemble) — then View (line numbers, I/O, layout, auto-scroll) and
- * Help (instruction-set reference + About). The pytoy menu bar, as cross-platform
+ * Help (the Help pages + About). The pytoy menu bar, as cross-platform
  * Compose: each menu is a text button that opens a [DropdownMenu]. File I/O goes
  * through the [FileIo] platform shim (Swing / SAF / browser blob). [onBrowseExamples]
  * opens the existing example list; [onEditC] / [onEditAsm] / [onEditCell] open
@@ -461,7 +461,7 @@ private fun WelcomeDialog(close: () -> Unit) {
         title = { Text("Welcome to ktoy") },
         text = {
             Column {
-                Text("Step through a tiny 8-bit CPU: assembly, bytecode and a small C compiler.")
+                Text("Step through a tiny 8-bit CPU: assembly, bytecode and two small C compilers.")
                 Spacer(Modifier.height(10.dp))
                 FeedbackBox()
                 Row(verticalAlignment = Alignment.CenterVertically) {

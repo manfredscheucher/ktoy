@@ -1213,3 +1213,39 @@ Manfred: the description should also say how minimal the Toy CPU is (256 bytes o
 counter, accumulator, 13 instructions) and that ktoy adds an assembly layer, C compilers and
 memory-mapped I/O for printing ASCII characters, and that it is in early development. The About
 description is now three short paragraphs (ABOUT_TEXT in MenuBar.kt).
+
+## 46. Help overhaul, ACC and PC editable (2026-11-30)
+
+Manfred: "die ktoy hilfe sollte alles beinhalten ... was i für slides vorbereitet hab sollte auch dort
+zu finden sein" (slides: pytoy `_private/slides/special/short` and `special/pin`), checked with a
+reviewer; fix the errors a review found; and "ACC/PC editierbar machen" for the fault-injection demo.
+
+- Help has five pages: General, How the CPU works (new), Assembly (new), Instruction set, C compilers.
+  The texts are `HELP_*` lists of paragraphs and code blocks in Help.kt; menu paths are written
+  "View > I/O panel", no parentheses.
+- From the slides: 256 bytes, PC and ACC of one byte, values 0..255; fetch and execute until stop;
+  all work in ACC (load/add/store example); no compare instruction, x == y by load, sub, ifzero or by
+  xor; the four groups basics/logic/arithmetic/jumps; assembly syntax (one instruction per line,
+  labels `x:`, `#` comments, data bytes after stop, decimal/0x/0b/8-digit binary); the status block
+  (step line, ACC, PC, OP, ARG, EXPLAIN); I/O cells 240..254 = io0..io14, 255 = ready, View > I/O
+  panel; pin_check (step count leaks the digits, ACC = 0 at an ifzero bypasses it) and
+  pin_check_hardened (same steps for every wrong PIN, one ifzero, one fault). Not mentioned because
+  ktoy lacks them: power meter, caches.
+- Fixes: the Welcome text says two C compilers; General no longer claims ktoy always asks (an Auto
+  compile/assemble/disassemble toggle builds without asking, §33); full C lists for, &&, ||, !,
+  character constants; what holds for both compilers (bytes 0..255 wrapping mod 256, comparisons by
+  the top bit of the difference, 240 bytes, block names stay visible) moved to the C intro; README
+  and the MenuBar comment say Program, not File (§41); the instruction table effects have no bracket
+  names at all (they were on some only), the notes under it explain addr and the shifts.
+- ACC/PC editing: a right-click on the ACC or PC line of the status block (long-press on touch)
+  opens the cell editor (EditValueDialog, now with a title: "Enter new value for ACC" / "for PC"),
+  same Select/Type views; values wrap mod 256. Machine.editAcc / editPc push an undo snapshot like
+  editCell, so Undo takes the edit back. Editing ACC marks it as just written (blue); editing PC
+  moves the PC highlight and EXPLAIN. As in pytoy's TODO-security-extras.md design. Decisions:
+  the edit opens the dialog directly, no context menu (there is only one action); a register edit is
+  not a memory edit, so Load/Reload do not warn about it; it does not stop a running Run, like a
+  cell edit; editing PC of a stopped program leaves it stopped (Undo or Reset to go on).
+- Tests: HelpClaimsTest pins the Help facts (14 instructions in the four groups, io names, 240
+  bytes, wrapping, compare snippets, number formats, the assembly example, compiler features),
+  RegisterEditTest the ACC/PC edits with undo and the pin_check demo, SimulatorScreenUiTest the
+  right-click and long-press.

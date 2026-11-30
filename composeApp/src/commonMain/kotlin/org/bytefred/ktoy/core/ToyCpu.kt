@@ -143,13 +143,13 @@ private val INSTR: Map<Int, InstrInfo> = mapOf(
 // new opcode in INSTR would render with a blank effect — guarded by a test that
 // every INSTR opcode has a non-empty effect here (mirrors pytoy's reference).
 private val EFFECTS: Map<Int, String> = mapOf(
-    0 to "halt execution", 1 to "ACC >>= 1 (shift right)",
-    2 to "ACC <<= 1 (shift left)", 15 to "ACC = ~ACC (bitwise not)",
+    0 to "halt execution", 1 to "ACC >>= 1",
+    2 to "ACC <<= 1", 15 to "ACC = ~ACC",
     17 to "ACC &= mem[addr]", 18 to "ACC |= mem[addr]",
-    19 to "ACC ^= mem[addr]", 20 to "ACC = mem[addr] (load)",
-    21 to "mem[addr] = ACC (store)", 22 to "ACC += mem[addr]",
-    23 to "ACC -= mem[addr]", 24 to "PC = addr (goto)",
-    25 to "if ACC==0: PC = addr (ifzero)", 128 to "do nothing",
+    19 to "ACC ^= mem[addr]", 20 to "ACC = mem[addr]",
+    21 to "mem[addr] = ACC", 22 to "ACC += mem[addr]",
+    23 to "ACC -= mem[addr]", 24 to "PC = addr",
+    25 to "if ACC == 0: PC = addr", 128 to "do nothing",
 )
 
 /**
@@ -172,8 +172,9 @@ fun referenceRows(): List<ReferenceRow> = INSTR.keys.sorted().map { op ->
 }
 
 /** The notes under the table. */
-val REFERENCE_NOTES = "Any opcode not listed behaves like nop. Arithmetic wraps modulo 256. " +
-    "ifzero is the only conditional."
+val REFERENCE_NOTES = "addr is the second byte of the instruction. left and right shift ACC by one bit: " +
+    "left doubles it, right halves it and rounds down. Arithmetic wraps modulo 256. " +
+    "Any opcode not listed behaves like nop. ifzero is the only conditional."
 
 /** The table and the notes as plain text. */
 fun referenceText(): String = referenceTable() + "\n\n" + REFERENCE_NOTES

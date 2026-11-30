@@ -4,6 +4,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -31,6 +33,9 @@ class MenuAndDialogsTest {
         onNodeWithTag("menu-$title").performClick()
         waitForIdle()
     }
+
+    // the Help menu's item: "Assembly" is also a menu and a panel title, the open menu comes last
+    private fun ComposeUiTest.helpItem(text: String) = onAllNodesWithText(text).onLast()
 
     private fun ComposeUiTest.empty(label: String) {
         onNodeWithTag("menu-Program").performClick()
@@ -94,19 +99,22 @@ class MenuAndDialogsTest {
     }
 
     @Test
-    fun helpHasGeneralInstructionSetCCompilersAbout() = runComposeUiTest {
+    fun helpHasItsPagesThenAbout() = runComposeUiTest {
         show(SimViewModel().apply { loadFromFile("p.toys", asmSrc) })
         openMenu("Help")
-        val tops = listOf("General", "Instruction set", "C compilers", "About ktoy")
-            .map { onNodeWithText(it).fetchSemanticsNode().boundsInRoot.top }
+        val tops = listOf("General", "How the CPU works", "Assembly", "Instruction set", "C compilers", "About ktoy")
+            .map { helpItem(it).fetchSemanticsNode().boundsInRoot.top }
         assertEquals(tops.sorted(), tops)
         openMenu("Help")   // closes it
         waitForIdle()
         onNodeWithText("Edit and build").assertDoesNotExist()
         onNodeWithText("shortcuts", substring = true).assertDoesNotExist()
-        for ((page, inside) in listOf("General" to "I/O panel", "Instruction set" to "the only conditional", "C compilers" to "Mini C (minicc)")) {
+        for ((page, inside) in listOf(
+            "General" to "I/O panel", "How the CPU works" to "fetch and execute", "Assembly" to "with only a value",
+            "Instruction set" to "the only conditional", "C compilers" to "Mini C, minicc",
+        )) {
             openMenu("Help")
-            onNodeWithText(page).performClick()
+            helpItem(page).performClick()
             waitForIdle()
             onNodeWithText(inside, substring = true).assertExists()
             onNodeWithText("OK").performClick()
@@ -120,8 +128,8 @@ class MenuAndDialogsTest {
         onNodeWithTag("menu-Help").performClick()
         onNodeWithText("C compilers").performClick()
         waitForIdle()
-        val mini = onNodeWithText("Mini C (minicc)", substring = true).fetchSemanticsNode().boundsInRoot.top
-        val full = onNodeWithText("Full C (toycc) extends mini C", substring = true).fetchSemanticsNode().boundsInRoot.top
+        val mini = onNodeWithText("Mini C, minicc", substring = true).fetchSemanticsNode().boundsInRoot.top
+        val full = onNodeWithText("Full C, toycc, adds", substring = true).fetchSemanticsNode().boundsInRoot.top
         assertTrue(mini < full)
     }
 

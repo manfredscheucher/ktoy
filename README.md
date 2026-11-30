@@ -44,7 +44,7 @@ compiler, and more):
 
 ## The app
 
-A menu bar (File / C / Assembly / Bytecode / View / Help) over an adaptive 1–3 column view: memory only for
+A menu bar (Program / C / Assembly / Bytecode / View / Help) over an adaptive 1–3 column view: memory only for
 bytecode (`.toyo`), assembly + memory for `.toys`, and C + assembly + memory for a
 C program. The columns sit side by side when the window is wide and stack when
 it's narrow (View → Layout to force portrait/landscape).
@@ -55,8 +55,9 @@ it's narrow (View → Layout to force portrait/landscape).
 
 A click in any column highlights the same statement across the others. Controls:
 Reset, Undo, Step, and Run at an adjustable speed (steps/sec). Right-click a cell or
-line (long-press on touch) and choose Edit… or Edit line… to change it. Program → Load/Save a program,
-Examples browses the built-ins by folder, Help shows the instruction set.
+line (long-press on touch) and choose Edit… or Edit line… to change it; a right-click on ACC or PC
+sets the register. Program → Load/Save a program, Examples browses the built-ins by folder. Help
+explains the app, the CPU, assembly, the instruction set and the C compilers.
 
 ## The code
 
