@@ -402,11 +402,13 @@ private fun AboutDialog(onDismiss: () -> Unit) {
                     }
                 }
                 Spacer(Modifier.height(8.dp))
-                Text(
-                    buildLine(),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                var showVersion by remember { mutableStateOf(false) }
+                TextButton(onClick = { showVersion = !showVersion }) {
+                    Text(if (showVersion) "Hide version information" else "Version information")
+                }
+                if (showVersion) for (line in versionLines()) {
+                    Text(line, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
                 var showLicenses by remember { mutableStateOf(false) }
                 TextButton(onClick = { showLicenses = !showLicenses }) {
                     Text(if (showLicenses) "Hide license texts" else "License texts")
@@ -434,13 +436,13 @@ private fun ProjectLine(name: String, url: String, note: String, license: String
     }
 }
 
-/** "sha · committed <date> · built <date>"; unknown parts are left out. */
-private fun buildLine(): String = buildList {
+/** "Commit:", "Committed:", "Built:" lines; unknown parts are left out. */
+private fun versionLines(): List<String> = buildList {
     val sha = GeneratedVersionInfo.COMMIT_SHA
-    if (sha != "unknown") add(if (GeneratedVersionInfo.IS_DIRTY == "dirty") "$sha (modified)" else sha)
-    if (GeneratedVersionInfo.COMMIT_DATE != "unknown") add("committed ${GeneratedVersionInfo.COMMIT_DATE}")
-    add("built ${GeneratedVersionInfo.BUILD_DATE}")
-}.joinToString(" · ")
+    if (sha != "unknown") add("Commit: " + if (GeneratedVersionInfo.IS_DIRTY == "dirty") "$sha (modified)" else sha)
+    if (GeneratedVersionInfo.COMMIT_DATE != "unknown") add("Committed: ${GeneratedVersionInfo.COMMIT_DATE}")
+    add("Built: ${GeneratedVersionInfo.BUILD_DATE}")
+}
 
 /** Shown at start until "Don't show again" is ticked. Ported from PoCoView. */
 @Composable

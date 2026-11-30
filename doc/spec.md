@@ -1186,3 +1186,10 @@ Manfred: in all the tools the first menu is often just "File"; find a better nam
 Load, Reload and Save, all of them acting on the program that is open (the header shows its name),
 so it is now called "Program" (test tag `menu-Program`); the Help text and the README say
 "Program →" too. Nothing else changed.
+
+## 42. About: version information collapsed (2026-11-30)
+
+Manfred: the commit/build line between Terms & privacy and the license texts looks odd; group it and
+make it collapsible like those. About now has a TextButton "Version information" / "Hide version
+information", collapsed by default, showing "Commit:", "Committed:" and "Built:" lines (same in
+PoCoView, ArrView, RotSysView). The video link stays the English playlist as it was.
