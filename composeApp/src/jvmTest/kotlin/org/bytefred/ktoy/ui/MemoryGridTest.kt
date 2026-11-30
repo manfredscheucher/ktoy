@@ -2,6 +2,11 @@ package org.bytefred.ktoy.ui
 
 import androidx.compose.material3.Surface
 import androidx.compose.ui.test.ComposeUiTest
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotDisplayed
+import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.height
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
@@ -106,5 +111,28 @@ class MemoryGridTest {
         onNodeWithText("  OP=20=b00010100").assertExists()
         onNodeWithText("  ARG=3=b00000011").assertExists()
         assertTrue(onAllNodes(hasText("OP2=", substring = true)).fetchSemanticsNodes().isEmpty())
+    }
+
+    @Test
+    fun theScrollLineOfAnAddressMatchesTheView() {
+        assertEquals(41, memoryLineIndex(40, 1))   // list: header row first
+        assertEquals(2, memoryLineIndex(40, 16))   // grid: 16 per row, no header
+        assertEquals(5, memoryLineIndex(40, 8))
+        assertEquals(31, memoryLineIndex(255, 8))
+    }
+
+    @Test
+    fun aSelectedCellScrollsItsGridRowIntoView() = runComposeUiTest {
+        // a short window so the 32 rows of the 8-column grid need scrolling;
+        // address 64 is row 8 (the old list line 65 scrolled to the bottom)
+        val vm = SimViewModel().apply { loadFromFile("p.toys", asmSrc); memoryView = MemoryView.COLUMNS_8 }
+        setContent { KtoyTheme { ProvideMonoStyle { Surface(Modifier.height(400.dp)) { SimulatorScreen(vm, onLoad = {}) } } } }
+        if (onAllNodes(hasText("Welcome to ktoy")).fetchSemanticsNodes().isNotEmpty()) onNodeWithText("Start").performClick()
+        waitForIdle()
+        vm.select(64, fromMemory = false)
+        mainClock.advanceTimeBy(2000)
+        waitForIdle()
+        onAllNodes(hasTestTag("mem-grid-row"))[8].assertIsDisplayed()
+        onAllNodes(hasTestTag("mem-grid-row"))[31].assertIsNotDisplayed()
     }
 }

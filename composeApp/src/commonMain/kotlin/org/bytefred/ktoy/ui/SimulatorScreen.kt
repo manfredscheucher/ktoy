@@ -541,9 +541,10 @@ private fun MemoryPanel(
     val header = "   " + "addr (binary)".padStart(14) + " -> " + "value (binary)"
     val vScroll = rememberScrollState()
     // scroll so a selected cell (or, failing that, the PC if View -> Auto-scroll
-    // to PC is on) is centered. +1 for the header row above address 0.
+    // to PC is on) is centered. The list has a header row above address 0; a
+    // grid has none and holds [MemoryView.columns] addresses per row.
     val focusAddr = selAddrs.minOrNull() ?: m.pc.takeIf { vm.autoScroll }
-    scrollToLine(vScroll, focusAddr?.plus(1), vm.scrollHeld("mem"))
+    scrollToLine(vScroll, focusAddr?.let { memoryLineIndex(it, vm.memoryView.columns) }, vm.scrollHeld("mem"))
     val hScroll = rememberScrollState()
     val menu = rememberEditMenu()
     val gestures = LocalEditGestures.current

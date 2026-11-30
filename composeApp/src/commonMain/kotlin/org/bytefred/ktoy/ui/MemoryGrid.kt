@@ -21,3 +21,7 @@ internal fun memoryGridRows(mem: IntArray, pc: Int, columns: Int): List<String> 
     (0 until 256 step columns).map { start ->
         (start until start + columns).joinToString("") { memoryGridCell(mem[it], it == pc) }
     }
+
+/** The memory panel's line showing [addr]: below the header in the list, row `addr / columns` in a grid. */
+internal fun memoryLineIndex(addr: Int, columns: Int): Int =
+    if (columns > 1) addr / columns else addr + 1
