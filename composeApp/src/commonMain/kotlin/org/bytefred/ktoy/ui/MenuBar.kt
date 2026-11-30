@@ -381,7 +381,7 @@ private fun AboutDialog(onDismiss: () -> Unit) {
             val vScroll = rememberScrollState()
             ScrollbarBox(vScroll, Modifier.heightIn(max = 520.dp)) {
             Column(Modifier.verticalScroll(vScroll)) {
-                Text("A Toy CPU toolbox: simulator, assembler, C compiler.")
+                Text("ktoy is a Kotlin simulator for the Toy CPU, an educational computer that shows how computers work, from the instruction set to running code.")
                 Spacer(Modifier.height(8.dp))
                 FeedbackBox()
                 Spacer(Modifier.height(8.dp))

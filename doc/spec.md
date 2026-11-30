@@ -1193,3 +1193,9 @@ Manfred: the commit/build line between Terms & privacy and the license texts loo
 make it collapsible like those. About now has a TextButton "Version information" / "Hide version
 information", collapsed by default, showing "Commit:", "Committed:" and "Built:" lines (same in
 PoCoView, ArrView, RotSysView). The video link stays the English playlist as it was.
+
+## 43. About description (2026-11-30)
+
+Manfred asked for a more general About description that mentions Kotlin. "A Toy CPU toolbox:
+simulator, assembler, C compiler." became "ktoy is a Kotlin simulator for the Toy CPU, an
+educational computer that shows how computers work, from the instruction set to running code."
