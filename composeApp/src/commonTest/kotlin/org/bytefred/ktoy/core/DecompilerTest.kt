@@ -38,14 +38,14 @@ class DecompilerTest {
             """
             # decompiled from bytecode
 
-                    load  D7
-                    add   D8
-                    store D7
+                    load  x1
+                    add   x2
+                    store x1
                     stop
 
             # data
-            D7:     20
-            D8:     1
+            x1:     20
+            x2:     1
             """.trimIndent() + "\n",
             asm,
         )
@@ -55,7 +55,7 @@ class DecompilerTest {
     fun jumpTargetsGetLabelsAndBothIfzeroBranchesAreCode() {
         val src = "loop: load n\n ifzero done\n sub one\n store n\n goto loop\ndone: stop\nn: 3\none: 1\n"
         val asm = decompile(assemble(src).mem)
-        assertTrue("L0:     load  D11" in asm, asm)
+        assertTrue("L0:     load  x1" in asm, asm)
         assertTrue("ifzero L10" in asm, asm)
         assertTrue("goto  L0\n\nL10:    stop" in asm, "a blank line after goto:\n$asm")
         assertTrue("L10:    stop" in asm, asm)
@@ -71,7 +71,7 @@ class DecompilerTest {
         assertTrue("store L8+1" in asm, asm)
         // the patched operand stays a number, the pointer cell is an address
         assertTrue("L8:     load  11     # patched by the program" in asm, asm)
-        assertTrue("D12:    0" in asm, "a 0 pointer is a placeholder, no label:\n$asm")
+        assertTrue("x2:     0" in asm, "a 0 pointer is a placeholder, no label:\n$asm")
         assertRoundTrip(assemble(src).mem, "self-modifying")
     }
 
@@ -90,7 +90,7 @@ class DecompilerTest {
         val mem = assemble("load x\n3\nadd x\nstop\nx: 21\n").mem
         val asm = decompile(mem)
         assertTrue("3      # invalid opcode (a NOP by default)" in asm, asm)
-        assertTrue("add   D6" in asm, "the code after it is still code:\n$asm")
+        assertTrue("add   x1" in asm, "the code after it is still code:\n$asm")
         assertRoundTrip(mem, "invalid opcode")
     }
 
@@ -100,7 +100,7 @@ class DecompilerTest {
         val mem = IntArray(256).also { it[0] = 26; it[1] = 99; it[2] = 20; it[3] = 5; it[4] = 0; it[5] = 7 }
         val asm = decompile(mem)
         assertTrue("26     # invalid opcode (a NOP by default, skips the next byte too)" in asm, asm)
-        assertTrue("load  D5" in asm, "the trace goes on at address 2:\n$asm")
+        assertTrue("load  x1" in asm, "the trace goes on at address 2:\n$asm")
         assertRoundTrip(mem, "2-byte invalid opcode")
     }
 
@@ -111,9 +111,9 @@ class DecompilerTest {
             "ptr: arr\ni: 1\nio: 240\nn: 9\narr: 5\n 6\n"
         val mem = assemble(src).mem
         val asm = decompile(mem)
-        assertTrue(Regex("""D\d+:\s+D\d+\n""").containsMatchIn(asm), "ptr holds the label of arr:\n$asm")
-        assertTrue(Regex("""D\d+:\s+io0\n""").containsMatchIn(asm), "io holds io0:\n$asm")
-        assertTrue(Regex("""D\d+:\s+1\n""").containsMatchIn(asm), "i is added, not loaded: a number:\n$asm")
+        assertTrue(Regex("""x\d+:\s+x\d+\n""").containsMatchIn(asm), "ptr holds the label of arr:\n$asm")
+        assertTrue(Regex("""x\d+:\s+io0\n""").containsMatchIn(asm), "io holds io0:\n$asm")
+        assertTrue(Regex("""x\d+:\s+1\n""").containsMatchIn(asm), "i is added, not loaded: a number:\n$asm")
         assertTrue("# data" in asm, asm)
         assertRoundTrip(mem, "pointer cells")
     }

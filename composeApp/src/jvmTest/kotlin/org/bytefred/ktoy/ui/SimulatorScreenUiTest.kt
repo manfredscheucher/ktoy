@@ -866,7 +866,7 @@ class SimulatorScreenUiTest {
         assertFalse(vm.hasSource)
         menu("Bytecode", "Disassemble")
         assertTrue(vm.hasSource)
-        onNodeWithText("load  D3", substring = true).assertExists()
+        onNodeWithText("load  x1", substring = true).assertExists()
     }
 
     @Test

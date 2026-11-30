@@ -4,7 +4,7 @@ package org.bytefred.ktoy.core
  * Bytecode -> assembly. A byte image carries no code/data markers, so the
  * decompiler follows the control flow from address 0 (goto, both ifzero
  * branches, stop ends a path): every reachable instruction is code, every other
- * byte is data. Operand addresses get labels (`L12` for code, `D40` for data;
+ * byte is data. Operand addresses get labels (`L12` for code, `x1`, `x2`, ... for data;
  * an address inside a 2-byte instruction becomes `L12+1`, the I/O cells keep
  * their io0..ready names). Re-assembling the result gives the same bytes in
  * 0..239. Unreachable code comes out as data. An invalid opcode on the path
@@ -84,11 +84,12 @@ fun decompile(mem: IntArray): String {
     addressCells.retainAll { v -> mem[v] >= IO_BASE || (mem[v] != 0 && mem[v] <= lines.last().let { it.addr + it.size - 1 } && lines[lineAt[mem[v]]].addr == mem[v]) }
 
     // 4. labels for every referenced line, operands as label(+offset)
+    // code is named by its address, data x1, x2, ... in address order
+    val labeled = (operands.filter { it < IO_BASE } + addressCells.map { mem[it] }.filter { it < IO_BASE })
+        .map { lines[lineAt[it]] }.distinctBy { it.addr }.sortedBy { it.addr }
     val labelOf = mutableMapOf<Int, String>()
-    for (t in operands.filter { it < IO_BASE } + addressCells.map { mem[it] }.filter { it < IO_BASE }) {
-        val l = lines[lineAt[t]]
-        labelOf[l.addr] = (if (l.isCode) "L" else "D") + l.addr
-    }
+    var dataN = 0
+    for (l in labeled) labelOf[l.addr] = if (l.isCode) "L${l.addr}" else "x${++dataN}"
     fun ref(t: Int): String {
         if (t >= IO_BASE) return IO_LABELS.getValue(t)
         val l = lines[lineAt[t]]
